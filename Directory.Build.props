@@ -8,6 +8,8 @@
     <Deterministic>true</Deterministic>
     <NeutralLanguage>hu</NeutralLanguage>
 
+    <Version>1.1.0</Version>
+
     <Product>WinForensicReporter</Product>
     <Company>Bálint Szabolcs</Company>
     <Authors>Bálint Szabolcs</Authors>
