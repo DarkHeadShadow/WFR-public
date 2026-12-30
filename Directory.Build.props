@@ -1,0 +1,23 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Projektterv 1. fejezet: .NET 10 LTS (2028.11.14-ig támogatott), Windows x64. -->
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <NeutralLanguage>hu</NeutralLanguage>
+
+    <Product>WinForensicReporter</Product>
+    <Company>Bálint Szabolcs</Company>
+    <Authors>Bálint Szabolcs</Authors>
+    <Copyright>Copyright (c) 2026 Bálint Szabolcs</Copyright>
+
+    <!-- Portable, mappás, self-contained kiadás; nincs telepített .NET Runtime feltétel (1. fejezet). -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+</Project>

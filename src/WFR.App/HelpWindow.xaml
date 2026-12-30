@@ -1,0 +1,89 @@
+<Window x:Class="WFR.App.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WFR - Súgó"
+        Icon="Assets/szimat_icon.ico"
+        Width="640" Height="640"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Image Source="Assets/szimat_logo.png" Width="36" Height="36" Margin="0,0,10,0" />
+                    <TextBlock Text="WinForensicReporter (WFR) - Súgó" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Text="Mit csinál a WFR" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    A WFR egy könnyű, USB-ről indítható előzetes vizsgálati eszköz hivatásos digitális
+                    forenzikusok részére. Helyszíni bevetéskor gyors, dokumentált, reprodukálható áttekintést ad
+                    a vizsgált Windows gépről, hogy a vizsgáló el tudja dönteni: szükséges-e teljes körű
+                    lemez-image készítése.
+                </TextBlock>
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="#8a5a00">
+                    Fontos: a WFR jelentése NEM állítja a gép teljes körű átvizsgálását - csak azt
+                    dokumentálja, amit a mindenkori vizsgálati profil ténylegesen megkísérelt és elért. A
+                    riport végén található "Lefedettségi nyilatkozat" szekció ezt mindig explicit rögzíti.
+                </TextBlock>
+
+                <TextBlock Text="A vizsgálat menete" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    1. Add meg az ügyazonosítót és a vizsgáló nevét.&#10;
+                    2. Válaszd ki a kimeneti mappát (Tallózás gomb) - ide kerül az ügykönyvtár.&#10;
+                    3. Add meg (kétszer) az érzékeny adatok titkosításához használt jelszót.&#10;
+                    4. Kattints a "Vizsgálat indítása" gombra - a modulok sorban lefutnak, a Státusz mezőben
+                    követhető az előrehaladás.&#10;
+                    5. A végén a "Riport megnyitása" gombbal megnyithatod a kész HTML jelentést.
+                </TextBlock>
+
+                <TextBlock Text="A titkosító jelszóról" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    Ha a vizsgálat érzékeny adatot talál (pl. mentett Wi-Fi jelszó, böngésző jelszó, lehetséges
+                    kripto seed-frázis), a teljes érték kizárólag egy külön, jelszóval védett, AES-256
+                    titkosítású PDF-be kerül (<Run FontStyle="Italic">erzekeny-talalatok.pdf</Run> az ügykönyvtár
+                    <Run FontStyle="Italic">report</Run> almappájában). A nyílt HTML riportba és a naplóba
+                    soha nem kerül teljes érték - csak a jelenlét ténye, típusa és darabszáma.
+                </TextBlock>
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="#a3262c">
+                    A WFR szándékosan nem tartalmaz "elfelejtett jelszó" funkciót - ha elgépeled vagy elfelejted
+                    a jelszót, a titkosított PDF helyrehozhatatlanul olvashatatlanná válik. A jelszó
+                    biztonságos megőrzéséről a vizsgáló gondoskodik a saját eljárásrendje szerint.
+                </TextBlock>
+
+                <TextBlock Text="Modulállapotok jelentése" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#146c2e">Siker (találattal / találat nélkül):</Run> a modul lefutott, és talált (vagy nem talált) releváns adatot - mindkettő érvényes, hasznos eredmény.</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#8a5a00">Részleges:</Run> a modul részben lefutott, de valamilyen korlát (pl. jogosultság, zárolt fájl) miatt nem minden adatot ért el - a Megfigyelés oszlop részletezi, mit nem.</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#a3262c">Nincs hozzáférés:</Run> a modul egyáltalán nem tudott hozzáférni a céladathoz (jellemzően admin jog hiánya).</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold">Nem futott le:</Run> a modul a jelenlegi vizsgálati profilban nincs bevonva (pl. nincs Wi-Fi adapter a gépen).</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"><Run FontWeight="Bold" Foreground="#a3262c">Hiba:</Run> a modul futása közben váratlan hiba történt - ez nem "nincs találat", külön kivizsgálandó.</TextBlock>
+
+                <TextBlock Text="Jogosultság" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    A legtöbb modul normál felhasználói joggal is működik, néhány (pl. Biztonsági szoftverek,
+                    más felhasználó profilja, Wi-Fi jelszó egyes esetekben) admin jogot igényelhet. A WFR
+                    admin jog nélkül is elindul és a lehetséges modulokat lefuttatja - a hozzáférés hiányát a
+                    riport mindig explicit jelzi, sosem hallgatja el.
+                </TextBlock>
+
+                <TextBlock Text="Hordozhatóság" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    A WFR önálló, mappás kiadás - nem igényel telepítést vagy előre telepített .NET
+                    futtatókörnyezetet, USB-ről is futtatható. Ha a kimeneti meghajtó váratlanul íratlanná
+                    válik (pl. USB kihúzása) futás közben, a WFR megpróbál egy külön, "RÉSZLEGES -
+                    NEM VÉGLEGES" jelöléssel ellátott részösszesítőt írni a már addig összegyűjtött adatokból -
+                    ez különbözik a sikeres lezáráskor készülő végleges manifesttől.
+                </TextBlock>
+
+                <TextBlock x:Name="VersionTextBlock" FontSize="11" Foreground="Gray" Margin="0,12,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="1" Content="Bezárás" HorizontalAlignment="Right" Margin="0,12,0,0"
+                Padding="16,6" Click="CloseButton_Click" IsCancel="True" />
+    </Grid>
+</Window>

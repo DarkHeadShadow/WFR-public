@@ -1,0 +1,72 @@
+<Window x:Class="WFR.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinForensicReporter (WFR)"
+        Icon="Assets/szimat_icon.ico"
+        Width="640" Height="560"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    Margin="0,0,0,16" VerticalAlignment="Center">
+            <Image Source="Assets/szimat_logo.png" Width="36" Height="36" Margin="0,0,10,0" />
+            <TextBlock Text="WinForensicReporter" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Row="0" Grid.Column="2" Name="HelpButton" Content="Súgó"
+                Padding="12,4" VerticalAlignment="Top" Click="HelpButton_Click" />
+
+        <Label Grid.Row="1" Grid.Column="0" Content="Ügyazonosító:" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Name="CaseIdTextBox" Margin="0,4" />
+
+        <Label Grid.Row="2" Grid.Column="0" Content="Vizsgáló neve:" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Name="InvestigatorTextBox" Margin="0,4" />
+
+        <Label Grid.Row="3" Grid.Column="0" Content="Kimeneti mappa:" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" Name="OutputDirectoryTextBox" IsReadOnly="True" Margin="0,4" />
+        <Button Grid.Row="3" Grid.Column="2" Content="Tallózás..." Margin="8,4,0,4" Click="BrowseOutputDirectory_Click" />
+
+        <Label Grid.Row="4" Grid.Column="0" Content="Érzékeny adatok titkosító jelszava:" VerticalAlignment="Center" />
+        <PasswordBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Name="EncryptionPasswordBox" Margin="0,4" />
+
+        <Label Grid.Row="5" Grid.Column="0" Content="Jelszó megerősítése:" VerticalAlignment="Center" />
+        <PasswordBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Name="EncryptionPasswordConfirmBox" Margin="0,4" />
+
+        <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3"
+                   Text="Min. 8 karakter, kis- és nagybetű, valamint szám szükséges. Csak akkor kerül felhasználásra, ha a futás érzékeny találatot (jelszó/Wi-Fi kulcs) hoz."
+                   TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,0,0,8" />
+
+        <Button Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Name="StartButton"
+                Content="Vizsgálat indítása" Margin="0,8,0,8" Padding="8,6"
+                Click="StartButton_Click" />
+
+        <TextBox Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Name="StatusTextBox"
+                 IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                 AcceptsReturn="True" FontFamily="Consolas" />
+
+        <Button Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Name="OpenReportButton"
+                Content="Riport megnyitása" Margin="0,8,0,0" Padding="8,6"
+                IsEnabled="False" Click="OpenReportButton_Click" />
+
+        <TextBlock Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="3"
+                   Text="Készítette: Bálint Szabolcs"
+                   HorizontalAlignment="Center" FontSize="11" Foreground="Gray" Margin="0,12,0,0" />
+    </Grid>
+</Window>

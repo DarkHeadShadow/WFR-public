@@ -1,0 +1,20 @@
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <MemoryInMB>4096</MemoryInMB>
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>{{WFR_PUBLISH_MAPPA}}</HostFolder>
+      <SandboxFolder>C:\WFR</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>{{TESZT_MAPPA}}\LocaleSandbox\out</HostFolder>
+      <SandboxFolder>C:\WFROut</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_ComputerSystem | Select-Object -ExpandProperty TotalPhysicalMemory | Out-File C:\WFROut\minspec-mem.txt; Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Out-File C:\WFROut\minspec-cpu.txt; New-Item -ItemType File -Path C:\WFROut\MINSPEC-DONE.flag -Force; shutdown /s /t 5 /f"</Command>
+  </LogonCommand>
+</Configuration>

@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>WFR.App</RootNamespace>
+    <AssemblyName>WFR</AssemblyName>
+
+    <!-- Ajánlott kiadási szerkezet (5. fejezet): WFR.exe a csomag gyökerében. -->
+    <ApplicationIcon>Assets\szimat_icon.ico</ApplicationIcon>
+
+    <!--
+      Kódaláírás (1. fejezet, v1.9): a kiadott WFR.exe digitálisan aláírt legyen,
+      a PUA-jellegű heurisztikus AV-riasztások kockázatának csökkentésére.
+      Az aláírás a kiadási/build folyamat, nem a csproj része - itt csak jelezve.
+    -->
+    <SignAssembly>false</SignAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WFR.Core\WFR.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    A MainWindow.xaml Icon="Assets/szimat_icon.ico" hivatkozása WPF pack-resource-ként oldódik fel,
+    ehhez a fájlnak ténylegesen a szerelvénybe ágyazott "Resource" elemnek kell lennie - az
+    <ApplicationIcon> (fent) ettől független, csak az exe natív Win32-ikonját állítja be.
+    Enélkül a program a MainWindow betöltésekor XamlParseException-nel azonnal összeomlik.
+  -->
+  <ItemGroup>
+    <Resource Include="Assets\szimat_icon.ico" />
+    <!-- A látható logó a fő- és a súgó-ablak fejlécéhez (nem csak a címsor-ikon). -->
+    <Resource Include="..\..\Assets\szimat_logo.png" Link="Assets\szimat_logo.png" />
+  </ItemGroup>
+
+  <!--
+    Ajánlott kiadási szerkezet (5. fejezet): Config/rules.json és Templates/report-hu.html
+    a WFR.exe mellett, ugyanabban a mappastruktúrában kerül a kimeneti/publish mappába.
+  -->
+  <ItemGroup>
+    <None Include="..\..\Config\rules.json" Link="Config\rules.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Templates\report-hu.html" Link="Templates\report-hu.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\LICENSES\**\*.*" CopyToOutputDirectory="PreserveNewest">
+      <Link>LICENSES\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,135 @@
+{
+  "ruleSetVersion": "0.3.0",
+  "applicationRules": [
+    {
+      "id": "app-bitcoin-core",
+      "displayName": "Bitcoin Core",
+      "confidence": "Magas",
+      "installNameContains": ["Bitcoin Core"],
+      "processNames": ["bitcoin-qt", "bitcoind"]
+    },
+    {
+      "id": "app-electrum",
+      "displayName": "Electrum",
+      "confidence": "Magas",
+      "installNameContains": ["Electrum"],
+      "processNames": ["electrum"]
+    },
+    {
+      "id": "app-exodus",
+      "displayName": "Exodus",
+      "confidence": "Magas",
+      "installNameContains": ["Exodus"],
+      "processNames": ["Exodus"]
+    },
+    {
+      "id": "app-ledger-live",
+      "displayName": "Ledger Live",
+      "confidence": "Magas",
+      "installNameContains": ["Ledger Live"],
+      "processNames": ["Ledger Live"]
+    },
+    {
+      "id": "app-trezor-suite",
+      "displayName": "Trezor Suite",
+      "confidence": "Magas",
+      "installNameContains": ["Trezor Suite"],
+      "processNames": ["Trezor Suite"]
+    }
+  ],
+  "browserExtensionRules": [
+    {
+      "id": "ext-metamask",
+      "displayName": "MetaMask",
+      "confidence": "Magas",
+      "extensionId": "nkbihfbeogaeaoehlefnkodbefgpgknn",
+      "firefoxExtensionId": "webextension@metamask.io"
+    },
+    {
+      "id": "ext-phantom",
+      "displayName": "Phantom",
+      "confidence": "Magas",
+      "extensionId": "bfnaelmomeimhlpmgjnjophhpkkoljpa"
+    },
+    {
+      "id": "ext-coinbase-wallet",
+      "displayName": "Coinbase Wallet",
+      "confidence": "Magas",
+      "extensionId": "hnfanknocfeofbddgcijnmhnfnkdnaad"
+    },
+    {
+      "id": "ext-trust-wallet",
+      "displayName": "Trust Wallet",
+      "confidence": "Magas",
+      "extensionId": "egjidjbpglichdcondbcbdnbeeppgdph"
+    }
+  ],
+  "walletFileRules": [
+    {
+      "id": "file-wallet-dat",
+      "displayName": "Bitcoin Core wallet.dat",
+      "confidence": "Magas",
+      "relativePath": "Bitcoin\\wallet.dat",
+      "isDirectory": false
+    },
+    {
+      "id": "dir-electrum",
+      "displayName": "Electrum adatkönyvtár",
+      "confidence": "Kozepes",
+      "relativePath": "Electrum",
+      "isDirectory": true
+    },
+    {
+      "id": "dir-ethereum-keystore",
+      "displayName": "Ethereum keystore könyvtár",
+      "confidence": "Kozepes",
+      "relativePath": "Ethereum\\keystore",
+      "isDirectory": true
+    },
+    {
+      "id": "dir-exodus",
+      "displayName": "Exodus adatkönyvtár",
+      "confidence": "Kozepes",
+      "relativePath": "Exodus",
+      "isDirectory": true
+    }
+  ],
+  "exchangeDomains": [
+    { "id": "exch-binance", "displayName": "Binance", "host": "binance.com" },
+    { "id": "exch-coinbase", "displayName": "Coinbase", "host": "coinbase.com" },
+    { "id": "exch-kraken", "displayName": "Kraken", "host": "kraken.com" },
+    { "id": "exch-kucoin", "displayName": "KuCoin", "host": "kucoin.com" },
+    { "id": "exch-bybit", "displayName": "Bybit", "host": "bybit.com" },
+    { "id": "exch-okx", "displayName": "OKX", "host": "okx.com" },
+    { "id": "exch-gemini", "displayName": "Gemini", "host": "gemini.com" },
+    { "id": "exch-bitstamp", "displayName": "Bitstamp", "host": "bitstamp.net" },
+    { "id": "exch-huobi", "displayName": "Huobi/HTX", "host": "htx.com" },
+    { "id": "exch-gateio", "displayName": "Gate.io", "host": "gate.io" },
+    { "id": "exch-bitfinex", "displayName": "Bitfinex", "host": "bitfinex.com" },
+    { "id": "exch-cryptocom", "displayName": "Crypto.com", "host": "crypto.com" },
+    { "id": "exch-bitpanda", "displayName": "Bitpanda", "host": "bitpanda.com" },
+    { "id": "exch-etoro", "displayName": "eToro", "host": "etoro.com" },
+    { "id": "exch-mexc", "displayName": "MEXC", "host": "mexc.com" },
+    { "id": "exch-bitget", "displayName": "Bitget", "host": "bitget.com" },
+    { "id": "explorer-blockchain", "displayName": "Blockchain.com (explorer/wallet)", "host": "blockchain.com" },
+    { "id": "explorer-etherscan", "displayName": "Etherscan", "host": "etherscan.io" },
+    { "id": "explorer-blockchair", "displayName": "Blockchair", "host": "blockchair.com" },
+    { "id": "explorer-blockcypher", "displayName": "BlockCypher", "host": "blockcypher.com" },
+    { "id": "explorer-mempool", "displayName": "mempool.space", "host": "mempool.space" },
+    { "id": "explorer-solscan", "displayName": "Solscan", "host": "solscan.io" },
+    { "id": "explorer-bscscan", "displayName": "BscScan", "host": "bscscan.com" },
+    { "id": "explorer-polygonscan", "displayName": "PolygonScan", "host": "polygonscan.com" },
+    { "id": "explorer-tronscan", "displayName": "TronScan", "host": "tronscan.org" },
+    { "id": "wallet-metamask-web", "displayName": "MetaMask (weboldal)", "host": "metamask.io" },
+    { "id": "wallet-phantom-web", "displayName": "Phantom (weboldal)", "host": "phantom.app" },
+    { "id": "wallet-myetherwallet", "displayName": "MyEtherWallet", "host": "myetherwallet.com" }
+  ],
+  "textSearch": {
+    "roots": ["Desktop", "Documents", "Downloads"],
+    "extensions": [".txt", ".csv", ".log", ".md", ".json", ".ini"],
+    "maxFileSizeBytes": 2097152,
+    "maxFilesScanned": 500,
+    "maxAddressMatches": 100,
+    "maxSecretMatches": 20
+  }
+}

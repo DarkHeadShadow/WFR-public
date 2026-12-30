@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Projektterv 5. fejezet, "Architektúra-elv":
+    a gyűjtő-/szabály-/riportmotor logika a WPF UI-tól elkülönített rétegben él
+    (Collectors, Rules, Evidence, Audit, Reporting), hogy egy esetleges jövőbeli,
+    más UI-t igénylő futási mód előkészítve (de nem bevállalva) legyen.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>WFR.Core</RootNamespace>
+    <AssemblyName>WFR.Core</AssemblyName>
+    <!-- Windows-only API-k (WMI, Registry, DPAPI, netsh) tudatos használatának jelzése. -->
+    <SupportedOSPlatform>windows</SupportedOSPlatform>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WFR.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Rendszer/hardver gyűjtőkhöz (WMI) - 3. fejezet -->
+    <PackageReference Include="System.Management" Version="10.0.12" />
+    <!-- Zárolt böngésző SQLite adatbázisok Online Backup API-jához - 5. fejezet, 11. fejezet 1. pont -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+    <!-- Jelszóval védett, AES-256 titkosítású PDF az érzékeny találatokhoz (MIT licenc) - 3. fejezet, 11. fejezet 4. pont -->
+    <PackageReference Include="PdfSharp" Version="6.2.4" />
+    <!-- A PdfSharp tranzitív, sebezhető (NU1902/NU1903) 8.0.1-es függőségének felülírása. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <!-- Szolgáltatások listázásához (Folyamatok és szolgáltatások gyűjtő) - 3. fejezet -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+    <!-- Chrome/Edge mentett jelszavak DPAPI-visszafejtéséhez (Böngészők gyűjtő) - 3. fejezet -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.12" />
+  </ItemGroup>
+
+  <!-- Hivatalos BIP-39 angol szólista (bitcoin/bips repó) a seed phrase felismeréshez - 4.2 fejezet -->
+  <ItemGroup>
+    <EmbeddedResource Include="Rules\bip39-english.txt" />
+  </ItemGroup>
+
+  <!-- WFR logó (szimat_icon.ico 256x256 rétege) a HTML riport fejlécéhez és az érzékeny-adat PDF-hez. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\Assets\szimat_logo.png" Link="Assets\szimat_logo.png" />
+  </ItemGroup>
+
+</Project>

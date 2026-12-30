@@ -1,0 +1,23 @@
+bin/
+obj/
+*.user
+
+# Futásonként generált ügykönyvtárak (5. fejezet) - soha nem kerülnek verziókezelésbe.
+Cases/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+
+# Build-kimenetek és kiadási csomagok (a Build-Release.ps1 újragenerálja)
+publish/
+*.zip
+
+# Helyi Windows Sandbox fájlok (a tárban csak a tools/sandbox/*.template van)
+*.wsb
+
+# Munka közbeni biztonsági mentések
+_eredeti-mentes/
+
+# Projektterv: csak a legfrissebb verzió kerül a tárba
+.wt

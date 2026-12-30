@@ -1,0 +1,19 @@
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>{{TESZT_MAPPA}}\LocaleSandbox\tool</HostFolder>
+      <SandboxFolder>C:\WFRTool</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>{{TESZT_MAPPA}}\LocaleSandbox\out</HostFolder>
+      <SandboxFolder>C:\WFROut</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -ExecutionPolicy Bypass -File C:\WFRTool\run-locale-test.ps1</Command>
+  </LogonCommand>
+</Configuration>
