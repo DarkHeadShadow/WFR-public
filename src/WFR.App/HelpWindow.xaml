@@ -33,11 +33,11 @@
 
                 <TextBlock Text="A vizsgálat menete" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
-                    1. Add meg az ügyazonosítót és a vizsgáló nevét.&#10;
-                    2. Válaszd ki a kimeneti mappát (Tallózás gomb) - ide kerül az ügykönyvtár.&#10;
-                    3. Add meg (kétszer) az érzékeny adatok titkosításához használt jelszót.&#10;
+                    1. Add meg az ügyazonosítót és a vizsgáló nevét.<LineBreak />
+                    2. Válaszd ki a kimeneti mappát (Tallózás gomb) - ide kerül az ügykönyvtár.<LineBreak />
+                    3. Add meg (kétszer) az érzékeny adatok titkosításához használt jelszót.<LineBreak />
                     4. Kattints a "Vizsgálat indítása" gombra - a modulok sorban lefutnak, a Státusz mezőben
-                    követhető az előrehaladás.&#10;
+                    követhető az előrehaladás.<LineBreak />
                     5. A végén a "Riport megnyitása" gombbal megnyithatod a kész HTML jelentést.
                 </TextBlock>
 

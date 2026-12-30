@@ -32,10 +32,10 @@
 
                 <TextBlock Text="How an examination works" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
-                    1. Enter the case ID and the examiner's name.&#10;
-                    2. Choose the output folder (Browse button) - the case folder is created there.&#10;
-                    3. Enter (twice) the password used to encrypt sensitive data.&#10;
-                    4. Click "Start examination" - the modules run one after another.&#10;
+                    1. Enter the case ID and the examiner's name.<LineBreak />
+                    2. Choose the output folder (Browse button) - the case folder is created there.<LineBreak />
+                    3. Enter (twice) the password used to encrypt sensitive data.<LineBreak />
+                    4. Click "Start examination" - the modules run one after another.<LineBreak />
                     5. When finished, open the HTML report with the "Open report" button.
                 </TextBlock>
 
