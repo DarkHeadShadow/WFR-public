@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using Microsoft.Win32;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -18,9 +19,9 @@ public static class InstalledAppsEnumerator
     public static List<InstalledAppInfo> EnumerateAll(List<string> fieldErrors, CancellationToken cancellationToken)
     {
         var apps = new List<InstalledAppInfo>();
-        ReadUninstallKeys(Registry.LocalMachine, UninstallSubKey, "Gépszintű (HKLM)", apps, fieldErrors, cancellationToken);
-        ReadUninstallKeys(Registry.LocalMachine, UninstallSubKeyWow6432, "Gépszintű, 32-bit (HKLM\\WOW6432Node)", apps, fieldErrors, cancellationToken);
-        ReadUninstallKeys(Registry.CurrentUser, UninstallSubKey, "Felhasználói, jelenlegi munkamenet (HKCU)", apps, fieldErrors, cancellationToken);
+        ReadUninstallKeys(Registry.LocalMachine, UninstallSubKey, Loc.T("Gépszintű (HKLM)", "Machine-wide (HKLM)"), apps, fieldErrors, cancellationToken);
+        ReadUninstallKeys(Registry.LocalMachine, UninstallSubKeyWow6432, Loc.T("Gépszintű, 32-bit (HKLM\\WOW6432Node)", "Machine-wide, 32-bit (HKLM\\WOW6432Node)"), apps, fieldErrors, cancellationToken);
+        ReadUninstallKeys(Registry.CurrentUser, UninstallSubKey, Loc.T("Felhasználói, jelenlegi munkamenet (HKCU)", "Per-user, current session (HKCU)"), apps, fieldErrors, cancellationToken);
         return apps;
     }
 

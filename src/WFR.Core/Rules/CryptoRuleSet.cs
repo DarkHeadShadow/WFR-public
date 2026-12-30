@@ -35,13 +35,14 @@ public sealed record WalletFileRule(
     string DisplayName,
     ConfidenceLevel Confidence,
     string RelativePath,
-    bool IsDirectory
+    bool IsDirectory,
+    string? DisplayNameEn = null
 );
 
 /// <summary>Projektterv 4.2 fejezet: "Tőzsdékhez és blokklánc-szolgáltatásokhoz kapcsolódó
 /// böngészési előzmények" - ugyanaz a domain-összesítő technika, mint a Kommunikáció
 /// webes levelezés felismerésénél.</summary>
-public sealed record ExchangeDomainRule(string Id, string DisplayName, string Host);
+public sealed record ExchangeDomainRule(string Id, string DisplayName, string Host, string? DisplayNameEn = null);
 
 /// <summary>Projektterv 4.2 fejezet: "Alapértelmezett limit: kijelölt gyökerek, maximális
 /// fájlméret, időkeret és találatszám." A <see cref="Roots"/> speciális mappaneveket

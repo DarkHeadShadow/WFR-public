@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>WinForensicReporter - Report - {{CASE_ID}}</title>
+    <style>
+        body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem; color: #1a1a1a; }
+        h1 { margin-bottom: 0.25rem; }
+        .subtitle { color: #555; margin-top: 0; }
+        table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem 0; }
+        th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+        th { background: #f0f0f0; }
+        .status-siker { color: #146c2e; font-weight: 600; }
+        .status-reszleges { color: #8a5a00; font-weight: 600; }
+        .status-hiba, .status-nincs { color: #a3262c; font-weight: 600; }
+        footer { color: #777; font-size: 0.85rem; margin-top: 2rem; }
+        nav.toc { background: #f7f7f7; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem 1.25rem; margin: 1rem 0 2rem 0; }
+        nav.toc h2 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+        nav.toc ol { margin: 0; padding-left: 1.25rem; columns: 2; }
+        nav.toc a { text-decoration: none; color: #0a5fa8; }
+        nav.toc a:hover { text-decoration: underline; }
+        h2 { scroll-margin-top: 1rem; }
+        .back-to-top { text-align: right; margin: 0 0 1.5rem 0; }
+        .back-to-top a { font-size: 0.85rem; text-decoration: none; color: #0a5fa8; }
+        .back-to-top a:hover { text-decoration: underline; }
+        .header-row { display: flex; align-items: center; gap: 1rem; }
+        .header-row img { width: 56px; height: 56px; flex-shrink: 0; }
+        .sensitive-notice { border: 1px solid #d9b400; background: #fff8e1; border-radius: 6px; padding: 0.9rem 1.25rem; margin: 1rem 0 1.5rem 0; }
+        .sensitive-notice.none { border-color: #ccc; background: #f7f7f7; }
+        .sensitive-notice h2 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="header-row">
+        <img src="data:image/png;base64,{{LOGO_BASE64}}" alt="WFR logo" />
+        <div>
+            <h1 id="top">WinForensicReporter (WFR) - Report</h1>
+            <p class="subtitle">Case ID: <strong>{{CASE_ID}}</strong> | Run ID: {{RUN_ID}}</p>
+        </div>
+    </div>
+
+    {{SENSITIVE_FINDINGS_NOTICE}}
+
+    <nav class="toc" aria-label="Contents">
+        <h2>Contents</h2>
+        <ol>
+            <li><a href="#s1">Case and run data</a></li>
+            <li><a href="#s2">Module statuses</a></li>
+            <li><a href="#s3">System and hardware</a></li>
+            <li><a href="#s4">Security software</a></li>
+            <li><a href="#s5">Users</a></li>
+            <li><a href="#s6">Processes and services</a></li>
+            <li><a href="#s7">Network</a></li>
+            <li><a href="#s8">Wi-Fi history</a></li>
+            <li><a href="#s9">Installed applications</a></li>
+            <li><a href="#s10">USB and recent activity</a></li>
+            <li><a href="#s11">Browsers</a></li>
+            <li><a href="#s12">Communication</a></li>
+            <li><a href="#s13">Remote access</a></li>
+            <li><a href="#s14">Storage/sync</a></li>
+            <li><a href="#s15">Crypto &amp; Wallet Triage</a></li>
+            <li><a href="#s16">Registry and event log</a></li>
+            <li><a href="#s17">SHA-256 list of output files</a></li>
+            <li><a href="#s18">Coverage statement</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="s1">1. Case and run data</h2>
+    <table>
+        <tr><th>Case ID</th><td>{{CASE_ID}}</td></tr>
+        <tr><th>Examiner</th><td>{{INVESTIGATOR}}</td></tr>
+        <tr><th>Target machine</th><td>{{TARGET_MACHINE}}</td></tr>
+        <tr><th>Run ID</th><td>{{RUN_ID}}</td></tr>
+        <tr><th>Started (local time)</th><td>{{STARTED_AT_LOCAL}}</td></tr>
+        <tr><th>Started (UTC)</th><td>{{STARTED_AT_UTC}}</td></tr>
+        <tr><th>WFR version</th><td>{{WFR_VERSION}}</td></tr>
+    </table>
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s2">2. Module statuses</h2>
+    <table>
+        <tr>
+            <th>Module</th><th>Status</th><th>Findings</th><th>Source</th>
+            <th>Observation</th><th>Permission constraint</th>
+        </tr>
+        {{MODULES_TABLE_ROWS}}
+    </table>
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s3">3. System and hardware</h2>
+    {{SYSTEM_INFO_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s4">4. Security software</h2>
+    {{SECURITY_SOFTWARE_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s5">5. Users</h2>
+    {{USERS_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s6">6. Processes and services</h2>
+    {{PROCESSES_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s7">7. Network</h2>
+    {{NETWORK_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s8">8. Wi-Fi history</h2>
+    {{WIFI_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s9">9. Installed applications</h2>
+    {{INSTALLED_APPS_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s10">10. USB and recent activity</h2>
+    {{USB_RECENT_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s11">11. Browsers</h2>
+    {{BROWSER_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s12">12. Communication</h2>
+    {{COMMUNICATION_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s13">13. Remote access</h2>
+    {{REMOTE_ACCESS_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s14">14. Storage/sync</h2>
+    {{STORAGE_SYNC_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s15">15. Crypto &amp; Wallet Triage</h2>
+    {{CRYPTO_TRIAGE_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s16">16. Registry and event log</h2>
+    {{REGISTRY_EVENTLOG_SECTION}}
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s17">17. SHA-256 list of output files</h2>
+    <p>Hashes of the collected data files (the report file itself and the audit log are listed in the final
+       <code>manifest.json</code> written at closing, to avoid self-reference). If there was a sensitive
+       finding (e.g. Wi-Fi password, browser password), the hash of the password-protected PDF is listed here too.</p>
+    <table>
+        <tr><th>File</th><th>Size (bytes)</th><th>SHA-256</th></tr>
+        {{EVIDENCE_TABLE_ROWS}}
+    </table>
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <h2 id="s18">18. Coverage statement</h2>
+    <p>
+        This report documents only the modules listed here that were actually run according to the examination
+        profile above. It does <strong>not</strong> claim that the examined machine was inspected in full.
+    </p>
+    <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+
+    <footer>
+        Report generated: {{GENERATED_AT}} | The audit log is hash-chained but not cryptographically authenticated.
+    </footer>
+</body>
+</html>

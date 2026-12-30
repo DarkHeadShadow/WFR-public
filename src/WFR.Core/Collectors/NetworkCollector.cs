@@ -1,5 +1,6 @@
 using System.Net.NetworkInformation;
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -9,7 +10,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class NetworkCollector : ICollector
 {
-    public string ModuleName => "Hálózat";
+    public string ModuleName => Loc.T("Hálózat", "Network");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {

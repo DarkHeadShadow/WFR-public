@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -53,7 +54,7 @@ internal static class BrowserProfileLocator
             }
             catch (Exception ex)
             {
-                fieldErrors.Add($"{name} profilok listázása: {ex.Message}");
+                fieldErrors.Add(Loc.T($"{name} profilok listázása: {ex.Message}", $"Listing {name} profiles: {ex.Message}"));
             }
         }
 
@@ -69,7 +70,7 @@ internal static class BrowserProfileLocator
             }
             catch (Exception ex)
             {
-                fieldErrors.Add($"Firefox profilok listázása: {ex.Message}");
+                fieldErrors.Add(Loc.T($"Firefox profilok listázása: {ex.Message}", $"Listing Firefox profiles: {ex.Message}"));
             }
         }
 

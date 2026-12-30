@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml.Linq;
 using Microsoft.Win32;
 using WFR.Core.Sensitive;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -40,7 +41,7 @@ public sealed class RegistryEventLogCollector : ICollector
     private const int MaxPowerShellScriptBlocks = 30;
     private const int MaxRecentDocsEntries = 200;
 
-    public string ModuleName => "Registry és eseménynapló";
+    public string ModuleName => Loc.T("Registry és eseménynapló", "Registry and event log");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -76,7 +77,7 @@ public sealed class RegistryEventLogCollector : ICollector
             Observation: BuildObservation(systemLogEvents.Count, psCount, fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó HKCU-adataihoz (UserAssist, RecentDocs, autóstart) admin szükséges; a Security eseménynapló (bejelentkezési események) tudatosan nem célzott ebben a körben",
+            PermissionConstraint: Loc.T("más felhasználó HKCU-adataihoz (UserAssist, RecentDocs, autóstart) admin szükséges; a Security eseménynapló (bejelentkezési események) tudatosan nem célzott ebben a körben", "admin rights required for other users' HKCU data (UserAssist, RecentDocs, autostart); the Security event log (logon events) is deliberately not targeted in this round"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data, sensitiveFindings.Count > 0 ? sensitiveFindings : null));
@@ -89,11 +90,11 @@ public sealed class RegistryEventLogCollector : ICollector
         var parts = new List<string>();
         if (systemLogEventCount >= MaxSystemLogEvents)
         {
-            parts.Add($"System eseménynapló: elérte a {MaxSystemLogEvents}-es megjelenítési korlátot, további releváns események lehetnek a naplóban.");
+            parts.Add(Loc.T($"System eseménynapló: elérte a {MaxSystemLogEvents}-es megjelenítési korlátot, további releváns események lehetnek a naplóban.", $"System event log: display limit of {MaxSystemLogEvents} reached, the log may contain more relevant events."));
         }
         if (psScriptBlockCount >= MaxPowerShellScriptBlocks)
         {
-            parts.Add($"PowerShell parancsblokk-napló: elérte a {MaxPowerShellScriptBlocks}-es megjelenítési korlátot, további bejegyzések lehetnek a naplóban.");
+            parts.Add(Loc.T($"PowerShell parancsblokk-napló: elérte a {MaxPowerShellScriptBlocks}-es megjelenítési korlátot, további bejegyzések lehetnek a naplóban.", $"PowerShell script block log: display limit of {MaxPowerShellScriptBlocks} reached, the log may contain more entries."));
         }
         if (fieldErrors.Count > 0)
         {
@@ -109,12 +110,12 @@ public sealed class RegistryEventLogCollector : ICollector
         var entries = new List<AutostartEntryInfo>();
         (RegistryKey Root, string Path, string Scope)[] locations =
         [
-            (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "Gépszintű (HKLM)\\Run"),
-            (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce", "Gépszintű (HKLM)\\RunOnce"),
-            (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Gépszintű, 32-bit (HKLM\\WOW6432Node)\\Run"),
-            (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\RunOnce", "Gépszintű, 32-bit (HKLM\\WOW6432Node)\\RunOnce"),
-            (Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "Felhasználói (HKCU)\\Run"),
-            (Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce", "Felhasználói (HKCU)\\RunOnce"),
+            (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", Loc.T("Gépszintű (HKLM)\\Run", "Machine-wide (HKLM)\\Run")),
+            (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce", Loc.T("Gépszintű (HKLM)\\RunOnce", "Machine-wide (HKLM)\\RunOnce")),
+            (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", Loc.T("Gépszintű, 32-bit (HKLM\\WOW6432Node)\\Run", "Machine-wide, 32-bit (HKLM\\WOW6432Node)\\Run")),
+            (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\RunOnce", Loc.T("Gépszintű, 32-bit (HKLM\\WOW6432Node)\\RunOnce", "Machine-wide, 32-bit (HKLM\\WOW6432Node)\\RunOnce")),
+            (Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", Loc.T("Felhasználói (HKCU)\\Run", "Per-user (HKCU)\\Run")),
+            (Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce", Loc.T("Felhasználói (HKCU)\\RunOnce", "Per-user (HKCU)\\RunOnce")),
         ];
 
         foreach (var (root, path, scope) in locations)
@@ -141,7 +142,7 @@ public sealed class RegistryEventLogCollector : ICollector
             }
             catch (Exception ex)
             {
-                fieldErrors.Add($"Autóstart ({scope}): {ex.Message}");
+                fieldErrors.Add(Loc.T($"Autóstart ({scope}): {ex.Message}", $"Autostart ({scope}): {ex.Message}"));
             }
         }
 
@@ -409,11 +410,11 @@ public sealed class RegistryEventLogCollector : ICollector
 
                 var label = record.Id switch
                 {
-                    7045 => "Új szolgáltatás telepítve",
-                    6005 => "Rendszer elindult (eseménynapló-szolgáltatás elindult)",
-                    6006 => "Rendszer szabályosan leállt",
-                    6008 => "Váratlan leállás (előző leállás nem volt szabályos)",
-                    _ => $"Esemény {record.Id}",
+                    7045 => Loc.T("Új szolgáltatás telepítve", "New service installed"),
+                    6005 => Loc.T("Rendszer elindult (eseménynapló-szolgáltatás elindult)", "System started (event log service started)"),
+                    6006 => Loc.T("Rendszer szabályosan leállt", "System shut down cleanly"),
+                    6008 => Loc.T("Váratlan leállás (előző leállás nem volt szabályos)", "Unexpected shutdown (previous shutdown was not clean)"),
+                    _ => Loc.T($"Esemény {record.Id}", $"Event {record.Id}"),
                 };
 
                 string? detail = record.Id == 7045
@@ -426,7 +427,7 @@ public sealed class RegistryEventLogCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"System eseménynapló: {ex.Message}");
+            fieldErrors.Add(Loc.T($"System eseménynapló: {ex.Message}", $"System event log: {ex.Message}"));
         }
 
         return events;
@@ -467,7 +468,7 @@ public sealed class RegistryEventLogCollector : ICollector
                     break;
                 }
 
-                var provider = record.ProviderName ?? "(ismeretlen forrás)";
+                var provider = record.ProviderName ?? Loc.T("(ismeretlen forrás)", "(unknown source)");
                 var timeCreated = record.TimeCreated is { } t ? new DateTimeOffset(t) : (DateTimeOffset?)null;
 
                 if (summary.TryGetValue(provider, out var existing))
@@ -484,7 +485,7 @@ public sealed class RegistryEventLogCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Application eseménynapló: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Application eseménynapló: {ex.Message}", $"Application event log: {ex.Message}"));
         }
 
         return summary
@@ -526,7 +527,7 @@ public sealed class RegistryEventLogCollector : ICollector
                 sensitiveFindings.Add(new SensitiveFinding(
                     "PowerShell parancsblokk",
                     "Microsoft-Windows-PowerShell/Operational (4104)",
-                    timeCreated?.ToString("yyyy-MM-dd HH:mm:ss'Z'") ?? "ismeretlen időpont",
+                    timeCreated?.ToString("yyyy-MM-dd HH:mm:ss'Z'") ?? Loc.T("ismeretlen időpont", "unknown time"),
                     scriptText));
 
                 count++;
@@ -543,7 +544,7 @@ public sealed class RegistryEventLogCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"PowerShell Operational eseménynapló: {ex.Message}");
+            fieldErrors.Add(Loc.T($"PowerShell Operational eseménynapló: {ex.Message}", $"PowerShell Operational event log: {ex.Message}"));
         }
 
         return (count, lastSeen);

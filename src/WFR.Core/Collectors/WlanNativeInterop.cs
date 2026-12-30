@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -163,7 +164,7 @@ internal static class WlanNativeInterop
                 }
                 else
                 {
-                    keyErrorMessage = $"WlanGetProfile (plaintext) hiba: {plaintextResult}";
+                    keyErrorMessage = Loc.T($"WlanGetProfile (plaintext) hiba: {plaintextResult}", $"WlanGetProfile (plaintext) error: {plaintextResult}");
                 }
 
                 result.Add(new WlanProfileRaw(profileName, basicXml, plaintextXml, keyAccessDenied, keyErrorMessage));
@@ -181,7 +182,7 @@ internal static class WlanNativeInterop
     {
         if (win32ErrorCode != ErrorSuccess)
         {
-            throw new InvalidOperationException($"{apiName} hiba: Win32 {win32ErrorCode}");
+            throw new InvalidOperationException(Loc.T($"{apiName} hiba: Win32 {win32ErrorCode}", $"{apiName} error: Win32 {win32ErrorCode}"));
         }
     }
 }

@@ -1,6 +1,7 @@
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Sensitive;
 
@@ -30,12 +31,12 @@ public sealed class SensitivePdfWriter
         if (problems.Count > 0)
         {
             throw new ArgumentException(
-                $"A jelszó nem felel meg a komplexitási követelménynek: {string.Join(" ", problems)}",
+                Loc.T($"A jelszó nem felel meg a komplexitási követelménynek: {string.Join(" ", problems)}", $"The password does not meet the complexity requirement: {string.Join(" ", problems)}"),
                 nameof(password));
         }
 
         using var document = new PdfDocument();
-        document.Info.Title = $"WFR érzékeny találatok - {caseId}";
+        document.Info.Title = Loc.T($"WFR érzékeny találatok - {caseId}", $"WFR sensitive findings - {caseId}");
 
         var titleFont = new XFont("Segoe UI", 14, XFontStyleEx.Bold);
         var headerFont = new XFont("Segoe UI", 10, XFontStyleEx.Bold);
@@ -51,9 +52,9 @@ public sealed class SensitivePdfWriter
         {
             gfx.DrawImage(logo, MarginLeft, y, logoSize, logoSize);
         }
-        gfx.DrawString("WinForensicReporter - Érzékeny találatok", titleFont, XBrushes.Black, MarginLeft + logoSize + 10, y + logoSize / 2 - 8);
+        gfx.DrawString(Loc.T("WinForensicReporter - Érzékeny találatok", "WinForensicReporter - Sensitive findings"), titleFont, XBrushes.Black, MarginLeft + logoSize + 10, y + logoSize / 2 - 8);
         y += logoSize + LineHeight * 0.5;
-        gfx.DrawString($"Ügyazonosító: {caseId}    Vizsgáló: {investigator}", bodyFont, XBrushes.Black, MarginLeft, y);
+        gfx.DrawString(Loc.T($"Ügyazonosító: {caseId}    Vizsgáló: {investigator}", $"Case ID: {caseId}    Examiner: {investigator}"), bodyFont, XBrushes.Black, MarginLeft, y);
         y += LineHeight * 2;
 
         void StartNewPage()

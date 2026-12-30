@@ -3,6 +3,7 @@ using System.Net.NetworkInformation;
 using System.Runtime.Versioning;
 using System.Xml.Linq;
 using WFR.Core.Sensitive;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -26,7 +27,7 @@ public sealed class WifiCollector : ICollector
 {
     private static readonly XNamespace WlanNs = "http://www.microsoft.com/networking/WLAN/profile/v1";
 
-    public string ModuleName => "Wi-Fi előzmények";
+    public string ModuleName => Loc.T("Wi-Fi előzmények", "Wi-Fi history");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -40,7 +41,7 @@ public sealed class WifiCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Wi-Fi adapter észlelése: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Wi-Fi adapter észlelése: {ex.Message}", $"Detecting Wi-Fi adapter: {ex.Message}"));
             hasWifiAdapter = false;
         }
 
@@ -52,7 +53,7 @@ public sealed class WifiCollector : ICollector
                 Status: fieldErrors.Count == 0 ? ModuleStatus.SikerTalalatNelkul : ModuleStatus.Reszleges,
                 FindingCount: 0,
                 Source: "System.Net.NetworkInformation",
-                Observation: fieldErrors.Count == 0 ? "Nincs Wi-Fi adapter a gépen." : string.Join("; ", fieldErrors),
+                Observation: fieldErrors.Count == 0 ? Loc.T("Nincs Wi-Fi adapter a gépen.", "No Wi-Fi adapter in this machine.") : string.Join("; ", fieldErrors),
                 Timestamp: DateTimeOffset.UtcNow,
                 RuleSetVersion: null,
                 PermissionConstraint: null,
@@ -78,17 +79,17 @@ public sealed class WifiCollector : ICollector
                     bool? passwordAvailable;
                     if (keyMaterial is not null)
                     {
-                        accessStatus = "olvasható";
+                        accessStatus = Loc.T("olvasható", "readable");
                         passwordAvailable = true;
                         sensitiveFindings.Add(new SensitiveFinding(
-                            "Wi-Fi jelszó",
+                            Loc.T("Wi-Fi jelszó", "Wi-Fi password"),
                             $"SSID: {raw.ProfileName}",
-                            $"Hitelesítés: {authentication ?? "?"} / {encryption ?? "?"}",
+                            Loc.T($"Hitelesítés: {authentication ?? "?"} / {encryption ?? "?"}", $"Authentication: {authentication ?? "?"} / {encryption ?? "?"}"),
                             keyMaterial));
                     }
                     else if (raw.KeyAccessDenied)
                     {
-                        accessStatus = "nincs hozzáférés (admin szükséges)";
+                        accessStatus = Loc.T("nincs hozzáférés (admin szükséges)", "access denied (admin rights required)");
                         passwordAvailable = false;
                         keyAccessDeniedCount++;
                     }
@@ -101,7 +102,7 @@ public sealed class WifiCollector : ICollector
                     {
                         // Nincs statikus megosztott kulcs (pl. 802.1X vállalati hitelesítés) -
                         // ilyenkor nincs mit kiolvasni, ez nem hiba.
-                        accessStatus = "nincs egyszerű megosztott kulcs";
+                        accessStatus = Loc.T("nincs egyszerű megosztott kulcs", "no simple pre-shared key");
                         passwordAvailable = false;
                     }
 
@@ -135,7 +136,7 @@ public sealed class WifiCollector : ICollector
             Observation: fieldErrors.Count == 0 ? null : string.Join("; ", fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: keyAccessDeniedCount > 0 ? "mentett Wi-Fi jelszó kiolvasásához admin szükséges" : null,
+            PermissionConstraint: keyAccessDeniedCount > 0 ? Loc.T("mentett Wi-Fi jelszó kiolvasásához admin szükséges", "admin rights required to read saved Wi-Fi passwords") : null,
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data, sensitiveFindings.Count > 0 ? sensitiveFindings : null));
@@ -207,7 +208,7 @@ public sealed class WifiCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"WLAN-AutoConfig eseménynapló: {ex.Message}");
+            fieldErrors.Add(Loc.T($"WLAN-AutoConfig eseménynapló: {ex.Message}", $"WLAN-AutoConfig event log: {ex.Message}"));
         }
 
         return result;

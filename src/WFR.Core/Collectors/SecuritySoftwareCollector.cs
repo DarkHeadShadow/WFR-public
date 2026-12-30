@@ -1,5 +1,6 @@
 using System.Management;
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -25,7 +26,7 @@ public sealed class SecuritySoftwareCollector : ICollector
         _ownPathsToWatch = ownPathsToWatch;
     }
 
-    public string ModuleName => "Biztonsági szoftverek";
+    public string ModuleName => Loc.T("Biztonsági szoftverek", "Security software");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -57,7 +58,7 @@ public sealed class SecuritySoftwareCollector : ICollector
         var observationParts = new List<string>();
         if (interferenceDetections.Count > 0)
         {
-            observationParts.Add($"⚠ {interferenceDetections.Count} AV-interferencia észlelve a WFR saját futása alatt!");
+            observationParts.Add(Loc.T($"⚠ {interferenceDetections.Count} AV-interferencia észlelve a WFR saját futása alatt!", $"⚠ {interferenceDetections.Count} antivirus interference detections during WFR's own run!"));
         }
         if (fieldErrors.Count > 0)
         {
@@ -72,7 +73,7 @@ public sealed class SecuritySoftwareCollector : ICollector
             Observation: observationParts.Count == 0 ? null : string.Join(" ", observationParts),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: securityCenterAccessDenied ? "admin szükséges (SecurityCenter2 WMI-névtér)" : null,
+            PermissionConstraint: securityCenterAccessDenied ? Loc.T("admin szükséges (SecurityCenter2 WMI-névtér)", "admin rights required (SecurityCenter2 WMI namespace)") : null,
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -166,7 +167,7 @@ public sealed class SecuritySoftwareCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Defender\\MSFT_MpComputerStatus: {ex.Message} (Defendert kikapcsolhatta egy harmadik féltől származó AV)");
+            fieldErrors.Add(Loc.T($"Defender\\MSFT_MpComputerStatus: {ex.Message} (Defendert kikapcsolhatta egy harmadik féltől származó AV)", $"Defender\\MSFT_MpComputerStatus: {ex.Message} (a third-party antivirus may have disabled Defender)"));
         }
 
         return null;

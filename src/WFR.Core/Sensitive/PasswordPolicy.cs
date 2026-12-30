@@ -1,3 +1,5 @@
+using WFR.Core.Localization;
+
 namespace WFR.Core.Sensitive;
 
 /// <summary>
@@ -14,19 +16,19 @@ public static class PasswordPolicy
 
         if (password.Length < MinimumLength)
         {
-            problems.Add($"Legalább {MinimumLength} karakter szükséges.");
+            problems.Add(Loc.T($"Legalább {MinimumLength} karakter szükséges.", $"At least {MinimumLength} characters are required."));
         }
         if (!password.Any(char.IsLower))
         {
-            problems.Add("Legalább egy kisbetű szükséges.");
+            problems.Add(Loc.T("Legalább egy kisbetű szükséges.", "At least one lowercase letter is required."));
         }
         if (!password.Any(char.IsUpper))
         {
-            problems.Add("Legalább egy nagybetű szükséges.");
+            problems.Add(Loc.T("Legalább egy nagybetű szükséges.", "At least one uppercase letter is required."));
         }
         if (!password.Any(char.IsDigit))
         {
-            problems.Add("Legalább egy szám szükséges.");
+            problems.Add(Loc.T("Legalább egy szám szükséges.", "At least one digit is required."));
         }
 
         return problems;

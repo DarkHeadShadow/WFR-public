@@ -74,21 +74,21 @@
     },
     {
       "id": "dir-electrum",
-      "displayName": "Electrum adatkönyvtár",
+      "displayName": "Electrum adatkönyvtár", "displayNameEn": "Electrum data directory",
       "confidence": "Kozepes",
       "relativePath": "Electrum",
       "isDirectory": true
     },
     {
       "id": "dir-ethereum-keystore",
-      "displayName": "Ethereum keystore könyvtár",
+      "displayName": "Ethereum keystore könyvtár", "displayNameEn": "Ethereum keystore directory",
       "confidence": "Kozepes",
       "relativePath": "Ethereum\\keystore",
       "isDirectory": true
     },
     {
       "id": "dir-exodus",
-      "displayName": "Exodus adatkönyvtár",
+      "displayName": "Exodus adatkönyvtár", "displayNameEn": "Exodus data directory",
       "confidence": "Kozepes",
       "relativePath": "Exodus",
       "isDirectory": true
@@ -120,8 +120,8 @@
     { "id": "explorer-bscscan", "displayName": "BscScan", "host": "bscscan.com" },
     { "id": "explorer-polygonscan", "displayName": "PolygonScan", "host": "polygonscan.com" },
     { "id": "explorer-tronscan", "displayName": "TronScan", "host": "tronscan.org" },
-    { "id": "wallet-metamask-web", "displayName": "MetaMask (weboldal)", "host": "metamask.io" },
-    { "id": "wallet-phantom-web", "displayName": "Phantom (weboldal)", "host": "phantom.app" },
+    { "id": "wallet-metamask-web", "displayName": "MetaMask (weboldal)", "displayNameEn": "MetaMask (website)", "host": "metamask.io" },
+    { "id": "wallet-phantom-web", "displayName": "Phantom (weboldal)", "displayNameEn": "Phantom (website)", "host": "phantom.app" },
     { "id": "wallet-myetherwallet", "displayName": "MyEtherWallet", "host": "myetherwallet.com" }
   ],
   "textSearch": {

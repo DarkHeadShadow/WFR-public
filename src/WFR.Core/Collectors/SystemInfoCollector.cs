@@ -1,5 +1,6 @@
 using System.Management;
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -11,7 +12,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class SystemInfoCollector : ICollector
 {
-    public string ModuleName => "Rendszer és hardver";
+    public string ModuleName => Loc.T("Rendszer és hardver", "System and hardware");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -150,10 +151,10 @@ public sealed class SystemInfoCollector : ICollector
             Status: status,
             FindingCount: findingCount,
             Source: "WMI (Win32_OperatingSystem, Win32_ComputerSystem, Win32_Processor, Win32_VideoController, Win32_DiskDrive, Win32_LogicalDisk, Win32_BaseBoard, Win32_NetworkAdapterConfiguration)",
-            Observation: fieldErrors.Count == 0 ? null : $"{fieldErrors.Count} mező nem volt olvasható: {string.Join(", ", fieldErrors)}",
+            Observation: fieldErrors.Count == 0 ? null : Loc.T($"{fieldErrors.Count} mező nem volt olvasható: {string.Join(", ", fieldErrors)}", $"{fieldErrors.Count} fields could not be read: {string.Join(", ", fieldErrors)}"),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: fieldErrors.Count == 0 ? null : "normál felhasználó / erősen zárolt gép",
+            PermissionConstraint: fieldErrors.Count == 0 ? null : Loc.T("normál felhasználó / erősen zárolt gép", "standard user / heavily locked-down machine"),
             ErrorType: null
         );
 

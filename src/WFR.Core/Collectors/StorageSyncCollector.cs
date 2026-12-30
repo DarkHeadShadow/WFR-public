@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Text.Json;
 using Microsoft.Win32;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -24,7 +25,7 @@ public sealed class StorageSyncCollector : ICollector
         "Resilio Sync", "SugarSync", "Backblaze", "Carbonite", "Egnyte", "Citrix Files", "Icedrive",
     ];
 
-    public string ModuleName => "Tárolás/szinkron";
+    public string ModuleName => Loc.T("Tárolás/szinkron", "Storage/sync");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -54,11 +55,11 @@ public sealed class StorageSyncCollector : ICollector
             ModuleName: ModuleName,
             Status: status,
             FindingCount: findingCount,
-            Source: "Registry (Network, Map Network Drive MRU, OneDrive Accounts) + Dropbox info.json + telepítési nyilvántartás",
+            Source: Loc.T("Registry (Network, Map Network Drive MRU, OneDrive Accounts) + Dropbox info.json + telepítési nyilvántartás", "Registry (Network, Map Network Drive MRU, OneDrive Accounts) + Dropbox info.json + installed programs"),
             Observation: fieldErrors.Count == 0 ? null : string.Join("; ", fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó hálózati/felhő fiókadataihoz admin szükséges",
+            PermissionConstraint: Loc.T("más felhasználó hálózati/felhő fiókadataihoz admin szükséges", "admin rights required for other users' network/cloud account data"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -91,7 +92,7 @@ public sealed class StorageSyncCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Mappázott hálózati meghajtók: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Mappázott hálózati meghajtók: {ex.Message}", $"Mapped network drives: {ex.Message}"));
         }
 
         return result;
@@ -159,7 +160,7 @@ public sealed class StorageSyncCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"OneDrive fiókok: {ex.Message}");
+            fieldErrors.Add(Loc.T($"OneDrive fiókok: {ex.Message}", $"OneDrive accounts: {ex.Message}"));
         }
     }
 
@@ -183,7 +184,7 @@ public sealed class StorageSyncCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Dropbox fiókok: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Dropbox fiókok: {ex.Message}", $"Dropbox accounts: {ex.Message}"));
         }
     }
 
@@ -206,7 +207,7 @@ public sealed class StorageSyncCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Felhőtárhely-kliensek keresése: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Felhőtárhely-kliensek keresése: {ex.Message}", $"Searching cloud storage clients: {ex.Message}"));
         }
 
         return result;

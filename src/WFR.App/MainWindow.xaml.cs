@@ -4,6 +4,8 @@ using System.Windows;
 using Microsoft.Win32;
 using WFR.Core.Case;
 using WFR.Core.Collectors;
+using WFR.Core.Localization;
+using WFR.Core.Reporting;
 using WFR.Core.Sensitive;
 
 namespace WFR.App;
@@ -16,6 +18,31 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         OutputDirectoryTextBox.Text = AppContext.BaseDirectory;
+        LanguageComboBox.SelectedIndex = Loc.English ? 1 : 0;
+        ApplyLanguage();
+    }
+
+    private void LanguageComboBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        Loc.English = LanguageComboBox.SelectedIndex == 1;
+        ApplyLanguage();
+    }
+
+    private void ApplyLanguage()
+    {
+        HelpButton.Content = Loc.T("Súgó", "Help");
+        CaseIdLabel.Content = Loc.T("Ügyazonosító:", "Case ID:");
+        InvestigatorLabel.Content = Loc.T("Vizsgáló neve:", "Examiner name:");
+        OutputLabel.Content = Loc.T("Kimeneti mappa:", "Output folder:");
+        BrowseButton.Content = Loc.T("Tallózás...", "Browse...");
+        PasswordLabel.Content = Loc.T("Érzékeny adatok titkosító jelszava:", "Encryption password:");
+        ConfirmLabel.Content = Loc.T("Jelszó megerősítése:", "Confirm password:");
+        PasswordHintText.Text = Loc.T(
+            "Min. 8 karakter, kis- és nagybetű, valamint szám szükséges. Csak akkor kerül felhasználásra, ha a futás érzékeny találatot (jelszó/Wi-Fi kulcs) hoz.",
+            "At least 8 characters with lowercase, uppercase and a digit. Used only if the run produces a sensitive finding (password/Wi-Fi key).");
+        StartButton.Content = Loc.T("Vizsgálat indítása", "Start examination");
+        OpenReportButton.Content = Loc.T("Riport megnyitása", "Open report");
+        AuthorText.Text = Loc.T("Készítette: Bálint Szabolcs", "Created by Bálint Szabolcs");
     }
 
     private void BrowseOutputDirectory_Click(object sender, RoutedEventArgs e)
@@ -23,7 +50,7 @@ public partial class MainWindow : Window
         var dialog = new OpenFolderDialog
         {
             InitialDirectory = OutputDirectoryTextBox.Text,
-            Title = "Kimeneti mappa kiválasztása",
+            Title = Loc.T("Kimeneti mappa kiválasztása", "Select output folder"),
         };
 
         if (dialog.ShowDialog(this) == true && dialog.FolderName is not null)
@@ -40,7 +67,7 @@ public partial class MainWindow : Window
 
         if (string.IsNullOrEmpty(caseId) || string.IsNullOrEmpty(investigator))
         {
-            MessageBox.Show(this, "Az ügyazonosító és a vizsgáló neve kötelező.", "WFR",
+            MessageBox.Show(this, Loc.T("Az ügyazonosító és a vizsgáló neve kötelező.", "Case ID and examiner name are required."), "WFR",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -53,7 +80,7 @@ public partial class MainWindow : Window
 
         if (encryptionPassword != encryptionPasswordConfirm)
         {
-            MessageBox.Show(this, "A két jelszómező nem egyezik.", "WFR",
+            MessageBox.Show(this, Loc.T("A két jelszómező nem egyezik.", "The two passwords do not match."), "WFR",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -61,20 +88,21 @@ public partial class MainWindow : Window
         var passwordProblems = PasswordPolicy.Validate(encryptionPassword);
         if (passwordProblems.Count > 0)
         {
-            MessageBox.Show(this, "A titkosító jelszó nem felel meg a követelménynek:\n" + string.Join("\n", passwordProblems), "WFR",
+            MessageBox.Show(this, Loc.T("A titkosító jelszó nem felel meg a követelménynek:\n", "The encryption password does not meet the requirements:\n") + string.Join("\n", passwordProblems), "WFR",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         StartButton.IsEnabled = false;
+        LanguageComboBox.IsEnabled = false; // a nyelv egy futáson belül nem változhat
         OpenReportButton.IsEnabled = false;
         StatusTextBox.Clear();
-        AppendStatus("Vizsgálat indítása...");
+        AppendStatus(Loc.T("Vizsgálat indítása...", "Starting examination..."));
 
         try
         {
             var context = CaseContext.Create(caseId, investigator, outputRoot);
-            var templatePath = Path.Combine(AppContext.BaseDirectory, "Templates", "report-hu.html");
+            var templatePath = Path.Combine(AppContext.BaseDirectory, "Templates", Loc.T("report-hu.html", "report-en.html"));
             var rulesPath = Path.Combine(AppContext.BaseDirectory, "Config", "rules.json");
 
             // AV-interferencia (3. fejezet) csak a WFR saját könyvtárára és az induló ügykönyvtárára
@@ -104,11 +132,11 @@ public partial class MainWindow : Window
 
             foreach (var output in result.ModuleOutputs)
             {
-                AppendStatus($"- {output.Result.ModuleName}: {output.Result.Status} ({output.Result.FindingCount} találat)");
+                AppendStatus($"- {output.Result.ModuleName}: {ReportRenderer.StatusLabel(output.Result.Status)} ({output.Result.FindingCount} {Loc.T("találat", "findings")})");
             }
 
-            AppendStatus($"Kész. Ügykönyvtár: {context.CaseDirectory}");
-            AppendStatus($"Riport: {result.ReportHtmlPath}");
+            AppendStatus(Loc.T($"Kész. Ügykönyvtár: {context.CaseDirectory}", $"Done. Case folder: {context.CaseDirectory}"));
+            AppendStatus(Loc.T($"Riport: {result.ReportHtmlPath}", $"Report: {result.ReportHtmlPath}"));
             AppendStatus($"Manifest: {result.ManifestJsonPath}");
 
             _lastReportPath = result.ReportHtmlPath;
@@ -116,7 +144,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AppendStatus($"HIBA: {ex.Message}");
+            AppendStatus(Loc.T($"HIBA: {ex.Message}", $"ERROR: {ex.Message}"));
 
             // Projektterv 2. fejezet: megszakadt futás esetén, ha a kimenet még írható volt,
             // a CaseRunner megkísérel egy explicit "RÉSZLEGES - NEM VÉGLEGES" összesítőt írni -
@@ -130,13 +158,14 @@ public partial class MainWindow : Window
                 var partialPath = partialCandidates.OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
                 if (partialPath is not null)
                 {
-                    AppendStatus($"A futás megszakadt, de a kimenet addig írható volt - RÉSZLEGES, NEM VÉGLEGES összesítő készült: {partialPath}");
+                    AppendStatus(Loc.T($"A futás megszakadt, de a kimenet addig írható volt - RÉSZLEGES, NEM VÉGLEGES összesítő készült: {partialPath}", $"The run was interrupted, but the output was writable until then - a PARTIAL, NOT FINAL summary was written: {partialPath}"));
                 }
             }
         }
         finally
         {
             StartButton.IsEnabled = true;
+            LanguageComboBox.IsEnabled = true;
             EncryptionPasswordBox.Clear();
             EncryptionPasswordConfirmBox.Clear();
         }
@@ -144,7 +173,8 @@ public partial class MainWindow : Window
 
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
-        var helpWindow = new HelpWindow { Owner = this };
+        Window helpWindow = Loc.English ? new HelpWindowEn() : new HelpWindow();
+        helpWindow.Owner = this;
         helpWindow.ShowDialog();
     }
 
@@ -164,7 +194,7 @@ public partial class MainWindow : Window
             // Pl. nincs alapértelmezett böngésző-társítás a gépen - ez sosem omlaszthatja
             // össze a teljes alkalmazást, csak jelezze a riport elérési útját.
             MessageBox.Show(this,
-                $"A riportot nem sikerült automatikusan megnyitni ({ex.Message}).\n\nElérési út:\n{_lastReportPath}",
+                Loc.T($"A riportot nem sikerült automatikusan megnyitni ({ex.Message}).\n\nElérési út:\n{_lastReportPath}", $"The report could not be opened automatically ({ex.Message}).\n\nPath:\n{_lastReportPath}"),
                 "WFR", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

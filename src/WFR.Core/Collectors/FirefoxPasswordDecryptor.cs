@@ -2,6 +2,7 @@ using System.Formats.Asn1;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -66,20 +67,20 @@ internal static class FirefoxPasswordDecryptor
             var (checkPlain, _) = DecryptPbe(metadataItem2Der, globalSalt, masterPasswordBytes);
             if (checkPlain is null || !checkPlain.AsSpan().SequenceEqual(PasswordCheckPlainText))
             {
-                return new FirefoxMasterKeyResult(null, "elsődleges jelszóval (Primary Password) védett profil - a WFR csak az üres/nincs-beállítva esetet kezeli");
+                return new FirefoxMasterKeyResult(null, Loc.T("elsődleges jelszóval (Primary Password) védett profil - a WFR csak az üres/nincs-beállítva esetet kezeli", "profile is protected with a Primary Password - WFR only handles the empty/unset case"));
             }
 
             var (key, _) = DecryptPbe(nssPrivateA11Der, globalSalt, masterPasswordBytes);
             if (key is null || (key.Length != 24 && key.Length != 32))
             {
-                return new FirefoxMasterKeyResult(null, "váratlan kulcshossz a kicsomagolás után - ismeretlen/nem támogatott key4.db formátum");
+                return new FirefoxMasterKeyResult(null, Loc.T("váratlan kulcshossz a kicsomagolás után - ismeretlen/nem támogatott key4.db formátum", "unexpected key length after unwrapping - unknown/unsupported key4.db format"));
             }
 
             return new FirefoxMasterKeyResult(key, null);
         }
         catch (Exception ex)
         {
-            return new FirefoxMasterKeyResult(null, $"key4.db feldolgozási hiba: {ex.Message}");
+            return new FirefoxMasterKeyResult(null, Loc.T($"key4.db feldolgozási hiba: {ex.Message}", $"key4.db processing error: {ex.Message}"));
         }
     }
 
@@ -107,7 +108,7 @@ internal static class FirefoxPasswordDecryptor
             {
                 "1.2.840.113549.3.7" => DecryptTripleDesCbc(masterKey[..24], iv, ciphertext),
                 OidAes256Cbc => DecryptAes256Cbc(masterKey[..32], iv, ciphertext),
-                _ => throw new NotSupportedException($"ismeretlen login-mező titkosítási OID: {cipherOid}"),
+                _ => throw new NotSupportedException(Loc.T($"ismeretlen login-mező titkosítási OID: {cipherOid}", $"unknown login field encryption OID: {cipherOid}")),
             };
 
             return Encoding.UTF8.GetString(plain);
@@ -151,7 +152,7 @@ internal static class FirefoxPasswordDecryptor
             var kdfOid = kdfSeq.ReadObjectIdentifier();
             if (kdfOid != OidPbkdf2)
             {
-                throw new NotSupportedException($"nem támogatott kulcslevezetés: {kdfOid}");
+                throw new NotSupportedException(Loc.T($"nem támogatott kulcslevezetés: {kdfOid}", $"unsupported key derivation: {kdfOid}"));
             }
             var kdfParams = kdfSeq.ReadSequence();
             var entrySalt = kdfParams.ReadOctetString();
@@ -161,14 +162,14 @@ internal static class FirefoxPasswordDecryptor
             var prfOid = prfSeq.ReadObjectIdentifier();
             if (prfOid != OidHmacWithSha256)
             {
-                throw new NotSupportedException($"nem támogatott PRF: {prfOid}");
+                throw new NotSupportedException(Loc.T($"nem támogatott PRF: {prfOid}", $"unsupported PRF: {prfOid}"));
             }
 
             var encSchemeSeq = paramsSeq.ReadSequence();
             var encOid = encSchemeSeq.ReadObjectIdentifier();
             if (encOid != OidAes256Cbc)
             {
-                throw new NotSupportedException($"nem támogatott titkosítási séma: {encOid}");
+                throw new NotSupportedException(Loc.T($"nem támogatott titkosítási séma: {encOid}", $"unsupported encryption scheme: {encOid}"));
             }
             // NSS-specifikus, dokumentált furcsaság: az ASN.1 OCTET STRING mező 14 nyers
             // bájtot tartalmaz, a tényleges 16 bájtos AES-IV pedig ennek a mezőnek a
@@ -189,7 +190,7 @@ internal static class FirefoxPasswordDecryptor
             return (plain, algOid);
         }
 
-        throw new NotSupportedException($"ismeretlen key4.db PBE algoritmus: {algOid}");
+        throw new NotSupportedException(Loc.T($"ismeretlen key4.db PBE algoritmus: {algOid}", $"unknown key4.db PBE algorithm: {algOid}"));
     }
 
     /// <summary>

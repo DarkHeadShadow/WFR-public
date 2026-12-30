@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using WFR.Core.Rules;
 using WFR.Core.Sensitive;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -67,11 +68,11 @@ public sealed class CryptoWalletTriageCollector : ICollector
             ModuleName: ModuleName,
             Status: status,
             FindingCount: findingCount,
-            Source: "Registry (Uninstall), böngésző profilok (Extensions, előzmény), ismert %APPDATA% tárcahelyek, futó folyamatok, kijelölt mappák (Desktop/Documents/Downloads) szöveges fájljai",
+            Source: Loc.T("Registry (Uninstall), böngésző profilok (Extensions, előzmény), ismert %APPDATA% tárcahelyek, futó folyamatok, kijelölt mappák (Desktop/Documents/Downloads) szöveges fájljai", "Registry (Uninstall), browser profiles (Extensions, history), known %APPDATA% wallet locations, running processes, text files in selected folders (Desktop/Documents/Downloads)"),
             Observation: fieldErrors.Count == 0 ? null : string.Join("; ", fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: ruleSet.RuleSetVersion,
-            PermissionConstraint: "más felhasználó profilja/böngészője/mappái admin nélkül nem elérhetők",
+            PermissionConstraint: Loc.T("más felhasználó profilja/böngészője/mappái admin nélkül nem elérhetők", "other users' profiles/browsers/folders are not accessible without admin rights"),
             ErrorType: null);
 
         return new CollectorOutput(result, data, sensitiveFindings.Count > 0 ? sensitiveFindings : null);
@@ -92,7 +93,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Telepített alkalmazások beolvasása: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Telepített alkalmazások beolvasása: {ex.Message}", $"Reading installed applications: {ex.Message}"));
             installedApps = [];
         }
 
@@ -105,7 +106,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
             {
                 findings.Add(new CryptoFinding(
                     CryptoAxis.AlkalmazasTelepites, rule.Id, rule.DisplayName, match.RegistryKeyPath,
-                    SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: "olvasható",
+                    SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: Loc.T("olvasható", "readable"),
                     rule.Confidence, Sha256Hash: null, HashError: null));
             }
 
@@ -192,7 +193,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
 
                 findings.Add(new CryptoFinding(
                     CryptoAxis.BongeszoBovitmeny, rule.Id, $"{rule.DisplayName} ({profile.BrowserName}, {profile.ProfileName})",
-                    extensionDir, SizeBytes: null, LastWriteTimeUtc: lastWrite, AccessStatus: "olvasható",
+                    extensionDir, SizeBytes: null, LastWriteTimeUtc: lastWrite, AccessStatus: Loc.T("olvasható", "readable"),
                     rule.Confidence, Sha256Hash: null, HashError: null));
             }
         }
@@ -239,7 +240,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
 
                 findings.Add(new CryptoFinding(
                     CryptoAxis.BongeszoBovitmeny, rule.Id, $"{rule.DisplayName} (Firefox, {profile.ProfileName})",
-                    extensionsJsonPath, SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: "olvasható",
+                    extensionsJsonPath, SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: Loc.T("olvasható", "readable"),
                     rule.Confidence, Sha256Hash: null, HashError: null));
             }
         }
@@ -273,7 +274,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
                     var lastWrite = Directory.GetLastWriteTimeUtc(fullPath);
                     findings.Add(new CryptoFinding(
                         CryptoAxis.Tarcafajl, rule.Id, rule.DisplayName, fullPath,
-                        SizeBytes: null, LastWriteTimeUtc: lastWrite, AccessStatus: "olvasható",
+                        SizeBytes: null, LastWriteTimeUtc: lastWrite, AccessStatus: Loc.T("olvasható", "readable"),
                         rule.Confidence, Sha256Hash: null, HashError: null));
                 }
                 else
@@ -298,7 +299,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
 
                     findings.Add(new CryptoFinding(
                         CryptoAxis.Tarcafajl, rule.Id, rule.DisplayName, fullPath,
-                        fileInfo.Length, fileInfo.LastWriteTimeUtc, "olvasható",
+                        fileInfo.Length, fileInfo.LastWriteTimeUtc, Loc.T("olvasható", "readable"),
                         rule.Confidence, hash, hashError));
                 }
             }
@@ -306,7 +307,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
             {
                 findings.Add(new CryptoFinding(
                     CryptoAxis.Tarcafajl, rule.Id, rule.DisplayName, fullPath,
-                    SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: "nincs hozzáférés",
+                    SizeBytes: null, LastWriteTimeUtc: null, AccessStatus: Loc.T("nincs hozzáférés", "access denied"),
                     rule.Confidence, Sha256Hash: null, HashError: null));
             }
             catch (Exception ex)
@@ -339,7 +340,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
         var filesToScan = candidateFiles.Take(settings.MaxFilesScanned).ToList();
         if (candidateFiles.Count > filesToScan.Count)
         {
-            skippedFiles.Add($"(korlát elérve: {candidateFiles.Count - filesToScan.Count} további fájl nem került vizsgálatra, maxFilesScanned={settings.MaxFilesScanned})");
+            skippedFiles.Add(Loc.T($"(korlát elérve: {candidateFiles.Count - filesToScan.Count} további fájl nem került vizsgálatra, maxFilesScanned={settings.MaxFilesScanned})", $"(limit reached: {candidateFiles.Count - filesToScan.Count} more files were not scanned, maxFilesScanned={settings.MaxFilesScanned})"));
         }
 
         foreach (var filePath in filesToScan)
@@ -350,7 +351,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
                 var fileInfo = new FileInfo(filePath);
                 if (fileInfo.Length > settings.MaxFileSizeBytes)
                 {
-                    skippedFiles.Add($"{filePath} (túl nagy: {fileInfo.Length} bájt > {settings.MaxFileSizeBytes})");
+                    skippedFiles.Add(Loc.T($"{filePath} (túl nagy: {fileInfo.Length} bájt > {settings.MaxFileSizeBytes})", $"{filePath} (too large: {fileInfo.Length} bytes > {settings.MaxFileSizeBytes})"));
                     continue;
                 }
 
@@ -377,7 +378,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
 
                             sensitiveFindings.Add(new SensitiveFinding(
                                 "Crypto & Wallet Triage", $"{filePath}:{lineIndex + 1}",
-                                "Bitcoin WIF privát kulcs (formátumegyezés)", wifMatch.Value));
+                                Loc.T("Bitcoin WIF privát kulcs (formátumegyezés)", "Bitcoin WIF private key (format match)"), wifMatch.Value));
                         }
                     }
 
@@ -405,11 +406,11 @@ public sealed class CryptoWalletTriageCollector : ICollector
             }
             catch (UnauthorizedAccessException)
             {
-                skippedFiles.Add($"{filePath} (nincs hozzáférés)");
+                skippedFiles.Add(Loc.T($"{filePath} (nincs hozzáférés)", $"{filePath} (access denied)"));
             }
             catch (Exception ex)
             {
-                fieldErrors.Add($"Szöveges keresés ({filePath}): {ex.Message}");
+                fieldErrors.Add(Loc.T($"Szöveges keresés ({filePath}): {ex.Message}", $"Text search ({filePath}): {ex.Message}"));
             }
         }
 
@@ -470,7 +471,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
         var phrase = string.Join(' ', words.Skip(windowStart).Take(windowLength));
         sensitiveFindings.Add(new SensitiveFinding(
             "Crypto & Wallet Triage", $"{filePath}:{lineNumber}",
-            $"Lehetséges BIP-39 mnemonic frázis ({windowLength} szó)", phrase));
+            Loc.T($"Lehetséges BIP-39 mnemonic frázis ({windowLength} szó)", $"Possible BIP-39 mnemonic phrase ({windowLength} words)"), phrase));
         return true;
     }
 
@@ -525,7 +526,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Szöveges keresés mappa ({directory}): {ex.Message}");
+            fieldErrors.Add(Loc.T($"Szöveges keresés mappa ({directory}): {ex.Message}", $"Text search folder ({directory}): {ex.Message}"));
             return;
         }
 
@@ -548,7 +549,7 @@ public sealed class CryptoWalletTriageCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Szöveges keresés mappa ({directory}): {ex.Message}");
+            fieldErrors.Add(Loc.T($"Szöveges keresés mappa ({directory}): {ex.Message}", $"Text search folder ({directory}): {ex.Message}"));
             return;
         }
 

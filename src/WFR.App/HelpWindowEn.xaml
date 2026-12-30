@@ -1,0 +1,85 @@
+<Window x:Class="WFR.App.HelpWindowEn"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WFR - Help"
+        Icon="Assets/szimat_icon.ico"
+        Width="640" Height="640"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Image Source="Assets/szimat_logo.png" Width="36" Height="36" Margin="0,0,10,0" />
+                    <TextBlock Text="WinForensicReporter (WFR) - Help" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Text="What WFR does" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    WFR is a lightweight preliminary examination tool, started from a USB drive, for professional digital
+                    forensic examiners. On site it gives a quick, documented, reproducible overview of the examined
+                    Windows machine, so the examiner can decide whether a full disk image is needed.
+                </TextBlock>
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="#8a5a00">
+                    Important: the WFR report does NOT claim that the machine was examined in full - it only documents what
+                    the current examination profile actually attempted and reached. The "Coverage statement" section
+                    at the end of the report always says so explicitly.
+                </TextBlock>
+
+                <TextBlock Text="How an examination works" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    1. Enter the case ID and the examiner's name.&#10;
+                    2. Choose the output folder (Browse button) - the case folder is created there.&#10;
+                    3. Enter (twice) the password used to encrypt sensitive data.&#10;
+                    4. Click "Start examination" - the modules run one after another.&#10;
+                    5. When finished, open the HTML report with the "Open report" button.
+                </TextBlock>
+
+                <TextBlock Text="About the encryption password" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    If the examination finds sensitive data (e.g. a saved Wi-Fi password, browser password or possible crypto
+                    seed phrase), the full value goes only into a separate, password-protected, AES-256 encrypted PDF
+                    (<Run FontStyle="Italic">erzekeny-talalatok.pdf</Run> in the <Run FontStyle="Italic">report</Run>
+                    subfolder of the case folder). The open HTML report and the log never contain full values - only
+                    presence, type and count.
+                </TextBlock>
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="#a3262c">
+                    WFR deliberately has no "forgotten password" function - if you mistype or forget the password, the
+                    encrypted PDF can never be read. Keeping the password safe is the examiner's responsibility,
+                    according to their own procedures.
+                </TextBlock>
+
+                <TextBlock Text="Meaning of module statuses" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#146c2e">Success (with / without findings):</Run> the module ran and found (or did not find) relevant data - both are valid, useful results.</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#8a5a00">Partial:</Run> the module ran partly, but a limitation (e.g. permissions, locked file) kept it from reaching all data - the Observation column explains what.</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold" Foreground="#a3262c">No access:</Run> the module could not reach its target data at all (typically missing admin rights).</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"><Run FontWeight="Bold">Not run:</Run> the module is not part of the current examination (e.g. there is no Wi-Fi adapter).</TextBlock>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"><Run FontWeight="Bold" Foreground="#a3262c">Error:</Run> an unexpected error occurred while the module was running - this is not &quot;no findings&quot; and needs to be investigated.</TextBlock>
+
+                <TextBlock Text="Permissions" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    Most modules work with standard user rights; some (e.g. security software, other users' profiles, Wi-Fi
+                    passwords in some cases) may need admin rights. WFR also starts without admin rights and runs what it
+                    can - missing access is always stated in the report, never hidden.
+                </TextBlock>
+
+                <TextBlock Text="Portability" FontSize="14" FontWeight="Bold" Margin="0,8,0,4" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                    WFR is a self-contained folder release - no installation or preinstalled .NET runtime is needed, and it
+                    runs from USB. If the output drive unexpectedly becomes unwritable during a run (e.g. the USB drive is
+                    removed), WFR tries to write a separate partial summary (RESZLEGES-NEM-VEGLEGES-osszesito.json,
+                    "partial - not final") of the data collected so far, which differs from the final manifest.
+                </TextBlock>
+
+                <TextBlock x:Name="VersionTextBlock" FontSize="11" Foreground="Gray" Margin="0,12,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="1" Content="Close" HorizontalAlignment="Right" Margin="0,12,0,0"
+                Padding="16,6" Click="CloseButton_Click" IsCancel="True" />
+    </Grid>
+</Window>

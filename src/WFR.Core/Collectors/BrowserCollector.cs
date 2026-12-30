@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using WFR.Core.Sensitive;
 using WFR.Core.Sqlite;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -20,7 +21,7 @@ public sealed class BrowserCollector : ICollector
     private const int HistoryLimitPerProfile = 200;
     private const int DownloadsLimitPerProfile = 50;
 
-    public string ModuleName => "Böngészők";
+    public string ModuleName => Loc.T("Böngészők", "Browsers");
 
     public async Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -80,11 +81,11 @@ public sealed class BrowserCollector : ICollector
             ModuleName: ModuleName,
             Status: status,
             FindingCount: findingCount,
-            Source: "SQLite (History/Cookies/Login Data - Online Backup API); Firefox places.sqlite/cookies.sqlite/key4.db/logins.json",
+            Source: Loc.T("SQLite (History/Cookies/Login Data - Online Backup API); Firefox places.sqlite/cookies.sqlite/key4.db/logins.json", "SQLite (History/Cookies/Login Data - Online Backup API); Firefox places.sqlite/cookies.sqlite/key4.db/logins.json"),
             Observation: BuildObservation(acc),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó böngésző-profiljához admin szükséges; mentett jelszó csak a bejelentkezett felhasználóhoz köthető (DPAPI)",
+            PermissionConstraint: Loc.T("más felhasználó böngésző-profiljához admin szükséges; mentett jelszó csak a bejelentkezett felhasználóhoz köthető (DPAPI)", "admin rights required for other users' browser profiles; saved passwords are only available for the signed-in user (DPAPI)"),
             ErrorType: null);
 
         return new CollectorOutput(result, data, acc.SensitiveFindings.Count > 0 ? acc.SensitiveFindings : null);
@@ -95,11 +96,11 @@ public sealed class BrowserCollector : ICollector
         var parts = new List<string>();
         if (acc.HistoryTotalCount > acc.History.Count)
         {
-            parts.Add($"Előzmény korlátozva: {acc.History.Count}/{acc.HistoryTotalCount} bejegyzés megjelenítve.");
+            parts.Add(Loc.T($"Előzmény korlátozva: {acc.History.Count}/{acc.HistoryTotalCount} bejegyzés megjelenítve.", $"History truncated: showing {acc.History.Count}/{acc.HistoryTotalCount} entries."));
         }
         if (acc.DownloadsTotalCount > acc.Downloads.Count)
         {
-            parts.Add($"Letöltések korlátozva: {acc.Downloads.Count}/{acc.DownloadsTotalCount} bejegyzés megjelenítve.");
+            parts.Add(Loc.T($"Letöltések korlátozva: {acc.Downloads.Count}/{acc.DownloadsTotalCount} bejegyzés megjelenítve.", $"Downloads truncated: showing {acc.Downloads.Count}/{acc.DownloadsTotalCount} entries."));
         }
         if (acc.FieldErrors.Count > 0)
         {
@@ -136,7 +137,7 @@ public sealed class BrowserCollector : ICollector
             }
             catch (Exception ex)
             {
-                acc.FieldErrors.Add($"{browserName} profilok listázása: {ex.Message}");
+                acc.FieldErrors.Add(Loc.T($"{browserName} profilok listázása: {ex.Message}", $"Listing {browserName} profiles: {ex.Message}"));
                 return;
             }
         }
@@ -318,7 +319,7 @@ public sealed class BrowserCollector : ICollector
                 {
                     decryptedCount++;
                     acc.SensitiveFindings.Add(new SensitiveFinding(
-                        $"{browserName} mentett jelszó", $"URL: {originUrl}", $"Felhasználónév: {username}", decrypted));
+                        Loc.T($"{browserName} mentett jelszó", $"{browserName} saved password"), $"URL: {originUrl}", Loc.T($"Felhasználónév: {username}", $"Username: {username}"), decrypted));
                 }
             }
         }
@@ -339,11 +340,11 @@ public sealed class BrowserCollector : ICollector
             var noteParts = new List<string>();
             if (appBoundCount > 0)
             {
-                noteParts.Add($"{appBoundCount} db újabb Chrome/Edge \"App-Bound Encryption\" (v20) sémával titkosítva - ez a WFR jelen verziójában nem támogatott visszafejtési mechanizmus.");
+                noteParts.Add(Loc.T($"{appBoundCount} db újabb Chrome/Edge \"App-Bound Encryption\" (v20) sémával titkosítva - ez a WFR jelen verziójában nem támogatott visszafejtési mechanizmus.", $"{appBoundCount} encrypted with the newer Chrome/Edge \"App-Bound Encryption\" (v20) scheme - this WFR version does not support decrypting it."));
             }
             if (otherFailedCount > 0)
             {
-                noteParts.Add($"{otherFailedCount} db egyéb ok miatt nem volt visszafejthető.");
+                noteParts.Add(Loc.T($"{otherFailedCount} db egyéb ok miatt nem volt visszafejthető.", $"{otherFailedCount} could not be decrypted for other reasons."));
             }
 
             acc.PasswordSummaries.Add(new BrowserPasswordSummary(
@@ -370,7 +371,7 @@ public sealed class BrowserCollector : ICollector
         }
         catch (Exception ex)
         {
-            acc.FieldErrors.Add($"Firefox profilok listázása: {ex.Message}");
+            acc.FieldErrors.Add(Loc.T($"Firefox profilok listázása: {ex.Message}", $"Listing Firefox profiles: {ex.Message}"));
             return;
         }
 
@@ -516,7 +517,7 @@ public sealed class BrowserCollector : ICollector
         if (!File.Exists(key4Path))
         {
             acc.PasswordSummaries.Add(new BrowserPasswordSummary(
-                "Firefox", profileName, logins.Count, 0, "key4.db nem található - a jelszavak nem fejthetők vissza."));
+                "Firefox", profileName, logins.Count, 0, Loc.T("key4.db nem található - a jelszavak nem fejthetők vissza.", "key4.db not found - passwords cannot be decrypted.")));
             return;
         }
 
@@ -526,7 +527,7 @@ public sealed class BrowserCollector : ICollector
             // Az ok (pl. primér jelszóval védett profil) már bekerült a FieldErrors-ba
             // a TryGetFirefoxMasterKeyAsync-ban - itt csak a darabszámot jelezzük.
             acc.PasswordSummaries.Add(new BrowserPasswordSummary(
-                "Firefox", profileName, logins.Count, 0, "A mesterkulcs kinyerése sikertelen - lásd a Megfigyelés mezőt."));
+                "Firefox", profileName, logins.Count, 0, Loc.T("A mesterkulcs kinyerése sikertelen - lásd a Megfigyelés mezőt.", "Extracting the master key failed - see the Observation field.")));
             return;
         }
 
@@ -543,13 +544,13 @@ public sealed class BrowserCollector : ICollector
 
             decryptedCount++;
             acc.SensitiveFindings.Add(new SensitiveFinding(
-                "Firefox mentett jelszó", $"URL: {hostname}", $"Felhasználónév: {username ?? "(ismeretlen)"}", password));
+                Loc.T("Firefox mentett jelszó", "Firefox saved password"), $"URL: {hostname}", Loc.T($"Felhasználónév: {username ?? "(ismeretlen)"}", $"Username: {username ?? Loc.T("(ismeretlen)", "(unknown)")}"), password));
         }
 
         var failedCount = logins.Count - decryptedCount;
         acc.PasswordSummaries.Add(new BrowserPasswordSummary(
             "Firefox", profileName, logins.Count, decryptedCount,
-            failedCount > 0 ? $"{failedCount} db bejegyzés nem volt visszafejthető." : null));
+            failedCount > 0 ? Loc.T($"{failedCount} db bejegyzés nem volt visszafejthető.", $"{failedCount} entries could not be decrypted.") : null));
     }
 
     /// <summary>
@@ -586,7 +587,7 @@ public sealed class BrowserCollector : ICollector
 
             if (globalSalt is null || metadataItem2 is null)
             {
-                acc.FieldErrors.Add($"{label}: nem található 'password' metaadat-bejegyzés.");
+                acc.FieldErrors.Add(Loc.T($"{label}: nem található 'password' metaadat-bejegyzés.", $"{label}: no 'password' metadata entry found."));
                 return null;
             }
 
@@ -613,7 +614,7 @@ public sealed class BrowserCollector : ICollector
 
             if (nssPrivateA11 is null)
             {
-                acc.FieldErrors.Add($"{label}: nem található a mesterkulcs bejegyzés (nssPrivate) - lehet, hogy sosem lett jelszó mentve.");
+                acc.FieldErrors.Add(Loc.T($"{label}: nem található a mesterkulcs bejegyzés (nssPrivate) - lehet, hogy sosem lett jelszó mentve.", $"{label}: master key entry (nssPrivate) not found - possibly no password was ever saved."));
                 return null;
             }
 
@@ -662,11 +663,11 @@ public sealed class BrowserCollector : ICollector
         {
             var installedAppsFieldErrors = new List<string>();
             installedApps = InstalledAppsEnumerator.EnumerateAll(installedAppsFieldErrors, cancellationToken);
-            acc.FieldErrors.AddRange(installedAppsFieldErrors.Select(e => $"Telepített böngészők keresése: {e}"));
+            acc.FieldErrors.AddRange(installedAppsFieldErrors.Select(e => Loc.T($"Telepített böngészők keresése: {e}", $"Searching installed browsers: {e}")));
         }
         catch (Exception ex)
         {
-            acc.FieldErrors.Add($"Telepített böngészők keresése: {ex.Message}");
+            acc.FieldErrors.Add(Loc.T($"Telepített böngészők keresése: {ex.Message}", $"Searching installed browsers: {ex.Message}"));
             return;
         }
 
@@ -693,13 +694,13 @@ public sealed class BrowserCollector : ICollector
         var copyResult = await copier.CopyAsync(sourcePath, copyPath, cancellationToken).ConfigureAwait(false);
         if (copyResult.Method == SqliteCopyMethod.Sikertelen)
         {
-            acc.FieldErrors.Add($"{label} másolása sikertelen: {copyResult.ErrorMessage}");
+            acc.FieldErrors.Add(Loc.T($"{label} másolása sikertelen: {copyResult.ErrorMessage}", $"Copying {label} failed: {copyResult.ErrorMessage}"));
             return null;
         }
 
         if (copyResult.IsPossiblyInconsistent)
         {
-            acc.FieldErrors.Add($"{label}: lehetségesen inkonzisztens olvasat (tartalék fájlmásolás történt, nem az Online Backup API-val).");
+            acc.FieldErrors.Add(Loc.T($"{label}: lehetségesen inkonzisztens olvasat (tartalék fájlmásolás történt, nem az Online Backup API-val).", $"{label}: possibly inconsistent read (fallback file copy was used instead of the Online Backup API)."));
         }
 
         try
@@ -710,7 +711,7 @@ public sealed class BrowserCollector : ICollector
         }
         catch (Exception ex)
         {
-            acc.FieldErrors.Add($"{label} megnyitása sikertelen: {ex.Message}");
+            acc.FieldErrors.Add(Loc.T($"{label} megnyitása sikertelen: {ex.Message}", $"Opening {label} failed: {ex.Message}"));
             TryDeleteSqliteFiles(copyPath);
             return null;
         }

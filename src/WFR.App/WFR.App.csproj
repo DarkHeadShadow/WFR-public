@@ -41,6 +41,7 @@
   <ItemGroup>
     <None Include="..\..\Config\rules.json" Link="Config\rules.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Templates\report-hu.html" Link="Templates\report-hu.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Templates\report-en.html" Link="Templates\report-en.html" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\LICENSES\**\*.*" CopyToOutputDirectory="PreserveNewest">
       <Link>LICENSES\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>

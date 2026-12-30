@@ -44,7 +44,7 @@ if ($LASTEXITCODE -ne 0) {
 # --- Ellenőrzések: a kiadás pontosan a projektterv 5. fejezete szerinti szerkezetet
 #     kövesse, és NE tartalmazzon korábbi teszt-ügyeket (ez egy reprodukálhatósági,
 #     nem funkcionális ellenőrzés - lásd 7. fejezet "reprodukálhatóság").
-$requiredPaths = @("WFR.exe", "Config\rules.json", "Templates\report-hu.html", "LICENSES\README.md")
+$requiredPaths = @("WFR.exe", "Config\rules.json", "Templates\report-hu.html", "Templates\report-en.html", "LICENSES\README.md")
 $missing = $requiredPaths | Where-Object { -not (Test-Path (Join-Path $OutputDir $_)) }
 if ($missing.Count -gt 0) {
     throw "Hiányzó kötelező elem(ek) a kiadásból: $($missing -join ', ')"

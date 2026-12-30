@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using WFR.Core.Localization;
 
 namespace WFR.App;
 
@@ -8,6 +9,10 @@ public partial class App : Application
 {
     public App()
     {
+        // Alapértelmezés a Windows nyelve szerint; a főablakban átváltható. Nem mentjük el,
+        // mert a WFR a vizsgált gépre nem ír beállítást.
+        Loc.English = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "hu";
+
         // Projektterv 1./9. fejezet: a WFR helyszíni bevetés közben fut - egy váratlan,
         // kezeletlen kivétel (pl. hiányzó böngésző-társítás) sosem omlaszthatja össze
         // csendben a folyamatban lévő vizsgálatot; legalább egy hibaüzenetet kell adnia.
@@ -29,8 +34,9 @@ public partial class App : Application
     {
         WriteCrashLog(e.Exception, "DispatcherUnhandledException");
         MessageBox.Show(
-            $"Váratlan hiba történt:\n\n{e.Exception.Message}\n\nA WFR megpróbálja folytatni a futást, de a folyamatban lévő vizsgálat eredménye kétes lehet.\n\nRészletek naplózva: {LastCrashLogPath}",
-            "WFR - váratlan hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+            Loc.T($"Váratlan hiba történt:\n\n{e.Exception.Message}\n\nA WFR megpróbálja folytatni a futást, de a folyamatban lévő vizsgálat eredménye kétes lehet.\n\nRészletek naplózva: {LastCrashLogPath}",
+                $"An unexpected error occurred:\n\n{e.Exception.Message}\n\nWFR will try to continue, but the result of the current examination may be unreliable.\n\nDetails logged to: {LastCrashLogPath}"),
+            Loc.T("WFR - váratlan hiba", "WFR - unexpected error"), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 
@@ -48,8 +54,9 @@ public partial class App : Application
         try
         {
             MessageBox.Show(
-                $"Súlyos, háttérszálon keletkezett hiba miatt a WFR le fog állni:\n\n{ex?.Message}\n\nRészletek naplózva: {LastCrashLogPath}",
-                "WFR - kritikus hiba", MessageBoxButton.OK, MessageBoxImage.Stop);
+                Loc.T($"Súlyos, háttérszálon keletkezett hiba miatt a WFR le fog állni:\n\n{ex?.Message}\n\nRészletek naplózva: {LastCrashLogPath}",
+                    $"WFR will close because of a serious background error:\n\n{ex?.Message}\n\nDetails logged to: {LastCrashLogPath}"),
+                Loc.T("WFR - kritikus hiba", "WFR - critical error"), MessageBoxButton.OK, MessageBoxImage.Stop);
         }
         catch
         {

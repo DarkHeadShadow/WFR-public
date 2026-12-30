@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using Microsoft.Win32;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -20,7 +21,7 @@ public sealed class RemoteAccessCollector : ICollector
         "Remote Utilities", "DWService", "AeroAdmin", "Zoho Assist",
     ];
 
-    public string ModuleName => "Távoli hozzáférés";
+    public string ModuleName => Loc.T("Távoli hozzáférés", "Remote access");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -40,7 +41,7 @@ public sealed class RemoteAccessCollector : ICollector
         var observationParts = new List<string>();
         if (rdpInboundEnabled == true)
         {
-            observationParts.Add("A gépen a bejövő RDP (Távoli asztal) engedélyezve van.");
+            observationParts.Add(Loc.T("A gépen a bejövő RDP (Távoli asztal) engedélyezve van.", "Incoming RDP (Remote Desktop) is enabled on this machine."));
         }
         if (fieldErrors.Count > 0)
         {
@@ -51,11 +52,11 @@ public sealed class RemoteAccessCollector : ICollector
             ModuleName: ModuleName,
             Status: status,
             FindingCount: findingCount,
-            Source: "Registry (RDP kliens-előzmény, Terminal Server beállítás) + telepítési nyilvántartás",
+            Source: Loc.T("Registry (RDP kliens-előzmény, Terminal Server beállítás) + telepítési nyilvántartás", "Registry (RDP client history, Terminal Server setting) + installed programs"),
             Observation: observationParts.Count == 0 ? null : string.Join(" ", observationParts),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó RDP-előzményéhez admin szükséges",
+            PermissionConstraint: Loc.T("más felhasználó RDP-előzményéhez admin szükséges", "admin rights required for other users' RDP history"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -85,7 +86,7 @@ public sealed class RemoteAccessCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"RDP kliens-előzmény: {ex.Message}");
+            fieldErrors.Add(Loc.T($"RDP kliens-előzmény: {ex.Message}", $"RDP client history: {ex.Message}"));
         }
 
         return result;
@@ -108,7 +109,7 @@ public sealed class RemoteAccessCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"RDP bejövő engedélyezettség: {ex.Message}");
+            fieldErrors.Add(Loc.T($"RDP bejövő engedélyezettség: {ex.Message}", $"RDP inbound setting: {ex.Message}"));
             return null;
         }
     }
@@ -129,7 +130,7 @@ public sealed class RemoteAccessCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Távoli hozzáférés szoftverek keresése: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Távoli hozzáférés szoftverek keresése: {ex.Message}", $"Searching remote access software: {ex.Message}"));
         }
 
         return result;

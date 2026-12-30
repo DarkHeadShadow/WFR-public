@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using Microsoft.Data.Sqlite;
 using WFR.Core.Sqlite;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -110,7 +111,7 @@ internal static class BrowserHistoryDomainScanner
                 }
                 catch (Exception ex)
                 {
-                    fieldErrors.Add($"{profile.BrowserName}/{profile.ProfileName} {historyFileName} (domain-kereséshez): {ex.Message}");
+                    fieldErrors.Add(Loc.T($"{profile.BrowserName}/{profile.ProfileName} {historyFileName} (domain-kereséshez): {ex.Message}", $"{profile.BrowserName}/{profile.ProfileName} {historyFileName} (domain search): {ex.Message}"));
                 }
                 finally
                 {

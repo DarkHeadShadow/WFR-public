@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -11,7 +12,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class InstalledAppsCollector : ICollector
 {
-    public string ModuleName => "Telepített alkalmazások";
+    public string ModuleName => Loc.T("Telepített alkalmazások", "Installed applications");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -28,11 +29,11 @@ public sealed class InstalledAppsCollector : ICollector
             Status: status,
             FindingCount: apps.Count,
             Source: "Registry (Uninstall kulcsok: HKLM + HKLM\\WOW6432Node + HKCU)",
-            Observation: "Más felhasználó per-user (HKCU) telepítései nem szerepelnek (admin + hivbetöltés kellene, 0.1 nem vállalja)."
+            Observation: Loc.T("Más felhasználó per-user (HKCU) telepítései nem szerepelnek (admin + hivbetöltés kellene, 0.1 nem vállalja).", "Other users' per-user (HKCU) installations are not listed (would require admin rights and hive loading; out of scope for 0.1).")
                 + (fieldErrors.Count > 0 ? " " + string.Join("; ", fieldErrors) : ""),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó per-user telepítéseihez admin + hivbetöltés szükséges",
+            PermissionConstraint: Loc.T("más felhasználó per-user telepítéseihez admin + hivbetöltés szükséges", "admin rights and hive loading required for other users' per-user installations"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));

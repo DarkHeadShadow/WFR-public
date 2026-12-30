@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -14,7 +15,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class UsbAndRecentUseCollector : ICollector
 {
-    public string ModuleName => "USB és friss használat";
+    public string ModuleName => Loc.T("USB és friss használat", "USB and recent activity");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -38,11 +39,11 @@ public sealed class UsbAndRecentUseCollector : ICollector
             Status: status,
             FindingCount: findingCount,
             Source: "Registry (SYSTEM\\CurrentControlSet\\Enum\\USBSTOR), %APPDATA%\\...\\Recent, $Recycle.Bin",
-            Observation: "Csak a jelenlegi felhasználó Recent/lomtár adatai; más felhasználóé admin nélkül nem elérhető."
+            Observation: Loc.T("Csak a jelenlegi felhasználó Recent/lomtár adatai; más felhasználóé admin nélkül nem elérhető.", "Only the current user's Recent/Recycle Bin data; other users' data is not accessible without admin rights.")
                 + (fieldErrors.Count > 0 ? " " + string.Join("; ", fieldErrors) : ""),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó Recent/lomtár adataihoz admin szükséges",
+            PermissionConstraint: Loc.T("más felhasználó Recent/lomtár adataihoz admin szükséges", "admin rights required for other users' Recent/Recycle Bin data"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -189,7 +190,7 @@ public sealed class UsbAndRecentUseCollector : ICollector
             }
             catch (Exception ex)
             {
-                fieldErrors.Add($"Lomtár ({drive.Name}): {ex.Message}");
+                fieldErrors.Add(Loc.T($"Lomtár ({drive.Name}): {ex.Message}", $"Recycle Bin ({drive.Name}): {ex.Message}"));
             }
         }
 

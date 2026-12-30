@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -52,7 +53,7 @@ public sealed class CommunicationCollector : ICollector
         "freemail.hu", "citromail.hu", "indamail.hu", "vipmail.hu",
     ];
 
-    public string ModuleName => "Kommunikáció";
+    public string ModuleName => Loc.T("Kommunikáció", "Communication");
 
     public async Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -106,11 +107,11 @@ public sealed class CommunicationCollector : ICollector
             ModuleName: ModuleName,
             Status: status,
             FindingCount: findingCount,
-            Source: "Registry (telepítési nyilvántartás) + Thunderbird profil (prefs.js) + böngésző-előzmény (webes levelezés)",
+            Source: Loc.T("Registry (telepítési nyilvántartás) + Thunderbird profil (prefs.js) + böngésző-előzmény (webes levelezés)", "Registry (installed programs) + Thunderbird profile (prefs.js) + browser history (webmail)"),
             Observation: fieldErrors.Count == 0 ? null : string.Join("; ", fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó fiók-/kliensadataihoz admin szükséges",
+            PermissionConstraint: Loc.T("más felhasználó fiók-/kliensadataihoz admin szükséges", "admin rights required for other users' account/client data"),
             ErrorType: null);
 
         return new CollectorOutput(result, data);
@@ -155,7 +156,7 @@ public sealed class CommunicationCollector : ICollector
         }
         catch (Exception ex)
         {
-            fieldErrors.Add($"Thunderbird fiókok: {ex.Message}");
+            fieldErrors.Add(Loc.T($"Thunderbird fiókok: {ex.Message}", $"Thunderbird accounts: {ex.Message}"));
         }
     }
 

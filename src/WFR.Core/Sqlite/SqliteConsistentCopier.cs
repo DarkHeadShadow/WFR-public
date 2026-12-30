@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Sqlite;
 
@@ -20,7 +21,7 @@ public sealed class SqliteConsistentCopier
         if (!File.Exists(sourceDbPath))
         {
             return new SqliteCopyResult(sourceDbPath, destinationDbPath, SqliteCopyMethod.Sikertelen, true,
-                "A forrás adatbázis fájl nem található.");
+                Loc.T("A forrás adatbázis fájl nem található.", "Source database file not found."));
         }
 
         var destinationDirectory = Path.GetDirectoryName(destinationDbPath);
@@ -91,12 +92,12 @@ public sealed class SqliteConsistentCopier
             }
 
             return new SqliteCopyResult(sourceDbPath, destinationDbPath, SqliteCopyMethod.RawFileCopyFallback, IsPossiblyInconsistent: true,
-                $"Online Backup API nem volt elérhető ({backupApiError}); nyers fájlmásolás történt, lehetségesen inkonzisztens olvasat.");
+                Loc.T($"Online Backup API nem volt elérhető ({backupApiError}); nyers fájlmásolás történt, lehetségesen inkonzisztens olvasat.", $"Online Backup API was not available ({backupApiError}); a raw file copy was made, the read may be inconsistent."));
         }
         catch (Exception ex)
         {
             return new SqliteCopyResult(sourceDbPath, destinationDbPath, SqliteCopyMethod.Sikertelen, IsPossiblyInconsistent: true,
-                $"Sem az Online Backup API ({backupApiError}), sem a nyers fájlmásolás nem sikerült: {ex.Message}");
+                Loc.T($"Sem az Online Backup API ({backupApiError}), sem a nyers fájlmásolás nem sikerült: {ex.Message}", $"Neither the Online Backup API ({backupApiError}) nor the raw file copy succeeded: {ex.Message}"));
         }
     }
 

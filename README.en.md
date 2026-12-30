@@ -9,7 +9,7 @@ examiner went through the machine methodically and reproducibly. **It does not r
 - **Technology:** C#, .NET 10 LTS, WPF (`src/WFR.App`) plus a UI-independent collector/reporting library (`src/WFR.Core`); Windows x64, self-contained, folder-based release.
 - **Output:** per-module JSON with SHA-256, a hash-chained audit log (not cryptographically authenticated), an HTML report, and a
   **password-protected AES-256 PDF** holding the sensitive findings (Wi-Fi/browser passwords, PowerShell command blocks, etc.), protected with a password chosen by the examiner.
-- **Design principles:** minimal footprint on the examined machine (temporary copies go only into the case directory, never into the machine's `%TEMP%`), low hardware requirements, Hungarian-language UI.
+- **Design principles:** minimal footprint on the examined machine (temporary copies go only into the case directory, never into the machine's `%TEMP%`), low hardware requirements, Hungarian and English UI and reports (selectable).
 
 ## What does WFR do?
 

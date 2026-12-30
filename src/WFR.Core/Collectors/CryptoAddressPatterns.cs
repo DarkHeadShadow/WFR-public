@@ -18,7 +18,7 @@ internal static class CryptoAddressPatterns
     [
         ("Bitcoin (Legacy/P2SH)", new Regex(@"\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b", RegexOptions.Compiled)),
         ("Bitcoin (Bech32/SegWit)", new Regex(@"\bbc1[a-z0-9]{25,90}\b", RegexOptions.Compiled)),
-        ("Ethereum / EVM-kompatibilis", new Regex(@"\b0x[a-fA-F0-9]{40}\b", RegexOptions.Compiled)),
+        ("Ethereum / EVM", new Regex(@"\b0x[a-fA-F0-9]{40}\b", RegexOptions.Compiled)),
         ("Litecoin", new Regex(@"\b[LM3][a-km-zA-HJ-NP-Z1-9]{26,33}\b", RegexOptions.Compiled)),
         ("Monero", new Regex(@"\b4[0-9AB][1-9A-HJ-NP-Za-km-z]{93}\b", RegexOptions.Compiled)),
         ("Tron", new Regex(@"\bT[A-Za-z1-9]{33}\b", RegexOptions.Compiled)),

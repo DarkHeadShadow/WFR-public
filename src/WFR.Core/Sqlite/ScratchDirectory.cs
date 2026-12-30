@@ -1,3 +1,5 @@
+using WFR.Core.Localization;
+
 namespace WFR.Core.Sqlite;
 
 /// <summary>
@@ -44,8 +46,8 @@ internal static class ScratchDirectory
         if (_root is null)
         {
             throw new InvalidOperationException(
-                "Az ideiglenes munkakönyvtár gyökere nincs beállítva (a CaseRunner állítja be az ügykönyvtáron belülre). " +
-                "A WFR szándékosan nem ír a vizsgált gép Temp mappájába.");
+                Loc.T("Az ideiglenes munkakönyvtár gyökere nincs beállítva (a CaseRunner állítja be az ügykönyvtáron belülre). ", "The root of the temporary working directory is not set (CaseRunner sets it inside the case folder). ") +
+                Loc.T("A WFR szándékosan nem ír a vizsgált gép Temp mappájába.", "WFR deliberately never writes to the Temp folder of the examined machine."));
         }
 
         var path = Path.Combine(_root, prefix + "-" + Guid.NewGuid().ToString("N"));

@@ -9,7 +9,7 @@ a gépet módszeresen, reprodukálhatóan átnézte. **Nem helyettesíti a telje
 - **Technológia:** C#, .NET 10 LTS, WPF (`src/WFR.App`) + UI-független gyűjtő/jelentéskészítő könyvtár (`src/WFR.Core`); Windows x64, self-contained, mappás kiadás.
 - **Kimenet:** modulonkénti JSON + SHA-256, hash-láncolt (nem kriptográfiailag hitelesített) auditnapló, HTML jelentés, valamint
   az érzékeny találatokat (Wi-Fi/böngésző jelszavak, PowerShell parancsblokkok stb.) tartalmazó, a vizsgáló által megadott jelszóval védett **AES-256 PDF**.
-- **Tervezési alapelvek:** minimális beavatkozás a vizsgált gépen (az ideiglenes másolatok csak az ügykönyvtárba kerülnek, soha nem a gép `%TEMP%` mappájába), kis hardverigény, magyar nyelvű felület.
+- **Tervezési alapelvek:** minimális beavatkozás a vizsgált gépen (az ideiglenes másolatok csak az ügykönyvtárba kerülnek, soha nem a gép `%TEMP%` mappájába), kis hardverigény, magyar és angol nyelvű felület és jelentés (nyelvválasztóval).
 
 ## Mit csinál a WFR?
 

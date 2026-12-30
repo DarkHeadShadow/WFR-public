@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using System.ServiceProcess;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -13,7 +14,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class ProcessesCollector : ICollector
 {
-    public string ModuleName => "Folyamatok és szolgáltatások";
+    public string ModuleName => Loc.T("Folyamatok és szolgáltatások", "Processes and services");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -40,10 +41,10 @@ public sealed class ProcessesCollector : ICollector
             Source: "System.Diagnostics.Process + System.ServiceProcess.ServiceController",
             Observation: inaccessibleCount == 0 && fieldErrors.Count == 0
                 ? null
-                : $"{inaccessibleCount} folyamat elérési útja nem volt olvasható" + (fieldErrors.Count > 0 ? $"; {string.Join("; ", fieldErrors)}" : ""),
+                : Loc.T($"{inaccessibleCount} folyamat elérési útja nem volt olvasható", $"the executable path of {inaccessibleCount} processes could not be read") + (fieldErrors.Count > 0 ? $"; {string.Join("; ", fieldErrors)}" : ""),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: inaccessibleCount > 0 ? "más felhasználó folyamatához admin szükséges" : null,
+            PermissionConstraint: inaccessibleCount > 0 ? Loc.T("más felhasználó folyamatához admin szükséges", "admin rights required for other users' processes") : null,
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -68,11 +69,11 @@ public sealed class ProcessesCollector : ICollector
                 }
                 catch (Win32Exception)
                 {
-                    note = "hozzáférés megtagadva (más felhasználó/rendszerfolyamat)";
+                    note = Loc.T("hozzáférés megtagadva (más felhasználó/rendszerfolyamat)", "access denied (other user/system process)");
                 }
                 catch (InvalidOperationException)
                 {
-                    note = "a folyamat időközben leállt";
+                    note = Loc.T("a folyamat időközben leállt", "the process exited in the meantime");
                 }
 
                 result.Add(new ProcessInfo(process.Id, process.ProcessName, path, accessible, note));

@@ -2,6 +2,7 @@ using System.Management;
 using System.Runtime.Versioning;
 using System.Security.Principal;
 using Microsoft.Win32;
+using WFR.Core.Localization;
 
 namespace WFR.Core.Collectors;
 
@@ -13,7 +14,7 @@ namespace WFR.Core.Collectors;
 [SupportedOSPlatform("windows")]
 public sealed class UsersCollector : ICollector
 {
-    public string ModuleName => "Felhasználók";
+    public string ModuleName => Loc.T("Felhasználók", "Users");
 
     public Task<CollectorOutput> CollectAsync(CancellationToken cancellationToken)
     {
@@ -67,7 +68,7 @@ public sealed class UsersCollector : ICollector
             Observation: fieldErrors.Count == 0 ? null : string.Join("; ", fieldErrors),
             Timestamp: DateTimeOffset.UtcNow,
             RuleSetVersion: null,
-            PermissionConstraint: "más felhasználó profiltartalmához admin szükséges",
+            PermissionConstraint: Loc.T("más felhasználó profiltartalmához admin szükséges", "admin rights required for other users' profile contents"),
             ErrorType: null);
 
         return Task.FromResult(new CollectorOutput(result, data));
@@ -82,7 +83,7 @@ public sealed class UsersCollector : ICollector
                 @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList");
             if (profileListKey is null)
             {
-                fieldErrors.Add("ProfileList registry kulcs nem érhető el.");
+                fieldErrors.Add(Loc.T("ProfileList registry kulcs nem érhető el.", "ProfileList registry key is not accessible."));
                 return result;
             }
 
@@ -108,12 +109,12 @@ public sealed class UsersCollector : ICollector
     {
         if (string.IsNullOrEmpty(profilePath))
         {
-            return (null, "nincs regisztrált profilútvonal");
+            return (null, Loc.T("nincs regisztrált profilútvonal", "no registered profile path"));
         }
 
         if (isCurrentUser)
         {
-            return (true, "saját profil");
+            return (true, Loc.T("saját profil", "own profile"));
         }
 
         try
@@ -124,11 +125,11 @@ public sealed class UsersCollector : ICollector
         }
         catch (UnauthorizedAccessException)
         {
-            return (false, "nincs hozzáférés (admin szükséges)");
+            return (false, Loc.T("nincs hozzáférés (admin szükséges)", "access denied (admin rights required)"));
         }
         catch (DirectoryNotFoundException)
         {
-            return (false, "profilkönyvtár nem található");
+            return (false, Loc.T("profilkönyvtár nem található", "profile folder not found"));
         }
         catch (Exception ex)
         {
